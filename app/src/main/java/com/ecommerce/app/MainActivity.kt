@@ -1,0 +1,38 @@
+package com.ecommerce.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.compose.rememberNavController
+import com.ecommerce.app.data.network.RetrofitClient
+import com.ecommerce.app.data.repository.impl.ProductRepositoryImpl
+import com.ecommerce.app.ui.navigation.NavGraph
+import com.ecommerce.app.ui.theme.EcommerceAppTheme
+import com.ecommerce.app.viewmodel.ProductViewModel
+import com.ecommerce.app.viewmodel.ViewModelFactory
+
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+
+        super.onCreate(savedInstanceState)
+        val apiService = RetrofitClient.instance
+        val repository = ProductRepositoryImpl(apiService)
+        val factory = ViewModelFactory(repository)
+        val viewModel = ViewModelProvider(this, factory)[ProductViewModel::class.java]
+
+        setContent {
+
+            EcommerceAppTheme() {
+                val navController = rememberNavController()
+                NavGraph(
+                    navController = navController,
+                    viewModel = viewModel
+                )
+            }
+        }
+    }
+}
+
+
