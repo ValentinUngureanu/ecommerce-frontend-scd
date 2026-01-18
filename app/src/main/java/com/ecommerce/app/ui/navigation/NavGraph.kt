@@ -1,11 +1,14 @@
 package com.ecommerce.app.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.ecommerce.app.data.model.Product
 import com.ecommerce.app.ui.screens.*
 import com.ecommerce.app.ui.state.ProductUiState
 import com.ecommerce.app.util.SessionManager
@@ -90,6 +93,55 @@ fun NavGraph(
                 sessionManager = sessionManager,
                 authViewModel = authViewModel
             )
+        }
+        composable(Screen.AddProduct.route) {
+            // Încercăm să recuperăm produsul dacă navigăm din MyProducts (Edit)
+            val productToEdit = navController.previousBackStackEntry
+                ?.savedStateHandle
+                ?.get<Product>("product_to_edit")
+
+            AddProductScreen(
+                navController = navController,
+                productViewModel = productViewModel,
+                sessionManager = sessionManager,
+
+            )
+
+            // Opțional: Ștergem produsul din handle după ce l-am citit ca să nu
+            // rămână acolo la următoarea deschidere a ecranului
+            LaunchedEffect(Unit) {
+                navController.previousBackStackEntry?.savedStateHandle?.remove<Product>("product_to_edit")
+            }
+        }
+
+        composable(Screen.MyProducts.route) {
+            MyProductsScreen(navController, productViewModel, sessionManager)
+        }
+
+        composable(Screen.MyProducts.route) {
+            MyProductsScreen(navController, productViewModel, sessionManager)
+        }
+        // În NavGraph.kt, adaugă această destinație:
+        composable(
+            route = "edit_product/{productId}",
+            arguments = listOf(navArgument("productId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val productId = backStackEntry.arguments?.getLong("productId") ?: 0L
+
+            // Căutăm produsul în lista de "Produsele Mele" din ViewModel
+            val product = productViewModel.myProducts.collectAsState().value.find { it.id == productId }
+
+            if (product != null) {
+                EditProductScreen(
+                    navController = navController,
+                    productViewModel = productViewModel,
+                    sessionManager = sessionManager,
+                    product = product
+                )
+            } else {
+                // Dacă dintr-un motiv anume produsul nu e găsit, ne întoarcem
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            }
         }
     }
 }

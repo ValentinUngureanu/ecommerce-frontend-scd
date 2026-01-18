@@ -3,6 +3,7 @@ package com.ecommerce.app.data.model
 import com.google.gson.annotations.SerializedName
 
 data class User(
+    @SerializedName("id")
     val id: Long? = null,
     val username: String? = null,
     val email: String? = null,

@@ -9,6 +9,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface ApiService {
     @POST("api/users/register")
@@ -33,14 +34,21 @@ interface ApiService {
     suspend fun getByCategory(@Path("category") category: String): List<Product>
 
     @POST("api/products/add")
-    suspend fun addProduct(@Body product: Product): Product
+    suspend fun addProduct(@Body product: Product): Response<Product>
 
     @PUT("api/products/update/{id}")
     suspend fun updateProduct(
         @Path("id") id: Long,
+        @Query("userId") userId: Long,
         @Body product: Product
-    ): Product
+    ): Response<Product>
 
     @DELETE("api/products/delete/{id}")
-    suspend fun deleteProduct(@Path("id") id: Long): Response<Unit>
+    suspend fun deleteProduct(
+        @Path("id") id: Long,
+        @Query("userId") userId: Long
+    ): Response<Unit>
+
+    @GET("api/products/user/{userId}")
+    suspend fun getProductsByUser(@Path("userId") userId: Long): List<Product>
 }
