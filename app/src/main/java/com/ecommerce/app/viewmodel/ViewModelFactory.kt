@@ -2,17 +2,27 @@ package com.ecommerce.app.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.ecommerce.app.data.repository.AuthRepository
 import com.ecommerce.app.data.repository.ProductRepository
+import com.ecommerce.app.util.SessionManager
+
 
 class ViewModelFactory(
-    private val repository: ProductRepository
+    private val productRepository: ProductRepository,
+    private val authRepository: AuthRepository,
+    private val sessionManager: SessionManager
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(ProductViewModel::class.java)) {
-            return ProductViewModel(repository) as T
+        return when {
+            modelClass.isAssignableFrom(ProductViewModel::class.java) -> {
+                ProductViewModel(productRepository) as T
+            }
+            modelClass.isAssignableFrom(AuthViewModel::class.java) -> {
+                AuthViewModel(authRepository, sessionManager) as T
+            }
+            else -> throw IllegalArgumentException("Clasă ViewModel necunoscută: ${modelClass.name}")
         }
-        throw IllegalArgumentException("Clasă ViewModel necunoscută: ${modelClass.name}")
     }
 }

@@ -8,12 +8,17 @@ import androidx.lifecycle.viewModelScope
 import com.ecommerce.app.data.model.Product
 import com.ecommerce.app.data.repository.ProductRepository
 import com.ecommerce.app.ui.state.ProductUiState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ProductViewModel(private val repository: ProductRepository) : ViewModel() {
     private var allProductsList: List<Product> = emptyList()
     var uiState: ProductUiState by mutableStateOf(ProductUiState.Loading)
         private set
+    private val _cartItems = MutableStateFlow<List<Product>>(emptyList())
+    val cartItems: StateFlow<List<Product>> = _cartItems.asStateFlow()
 
     init {
         loadProducts()
@@ -34,6 +39,32 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
 
         }
     }
+    fun handleProductSave(product: Product) {
+        viewModelScope.launch {
+            try {
+                if (product.id == null || product.id == 0L) {
+                    repository.addProduct(product)
+                } else {
+                    repository.updateProduct(product.id, product)
+                }
+                loadProducts()
+            } catch (e: Exception) {
+            }
+        }
+    }
+
+    fun removeProduct(id: Long) {
+        viewModelScope.launch {
+            try {
+                val success = repository.deleteProduct(id)
+                if (success) {
+                    loadProducts()
+                }
+            } catch (e: Exception) {
+                // Gestionare eroare
+            }
+        }
+    }
 
     fun searchProducts(query: String) {
         val currentState = uiState
@@ -47,6 +78,21 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
                 uiState = ProductUiState.Success(filteredList)
             }
         }
+    }
+
+
+    fun addToCart(product: Product) {
+        val currentList = _cartItems.value.toMutableList()
+        currentList.add(product)
+        _cartItems.value = currentList
+
+        println("Produs adăugat: ${product.name}. Total produse în coș: ${currentList.size}")
+    }
+
+    fun removeFromCart(product: Product) {
+        val currentList = _cartItems.value.toMutableList()
+        currentList.remove(product)
+        _cartItems.value = currentList
     }
 
 

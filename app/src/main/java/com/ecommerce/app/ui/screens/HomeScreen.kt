@@ -31,7 +31,7 @@ import com.ecommerce.app.viewmodel.ProductViewModel
 @Composable
 
 fun HomeScreen(
-    viewModel: ProductViewModel, onProductClick: (Product) -> Unit
+    viewModel: ProductViewModel, onProductClick: (Product) -> Unit,onCartClick: () -> Unit,onProfileClick: () -> Unit
 ) {
     val state = viewModel.uiState
 
@@ -77,9 +77,9 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                 TopBar(
                     onSearch = { viewModel.searchProducts(it) },
-                    onProfileClick = { },
+                    onProfileClick = onProfileClick,
                     onNotificationsClick = { },
-                    onCartClick = { }
+                    onCartClick = onCartClick
                 )
             }
         }

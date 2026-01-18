@@ -16,4 +16,16 @@ class ProductRepositoryImpl(
 
         }
     }
+    override suspend fun addProduct(product: Product): Product {
+        return apiService.addProduct(product)
+    }
+
+    override suspend fun updateProduct(id: Long, product: Product): Product {
+        return apiService.updateProduct(id, product)
+    }
+
+    override suspend fun deleteProduct(id: Long): Boolean {
+        val response = apiService.deleteProduct(id)
+        return response.isSuccessful
+    }
 }

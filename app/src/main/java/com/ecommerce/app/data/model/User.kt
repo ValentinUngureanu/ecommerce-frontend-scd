@@ -1,8 +1,13 @@
 package com.ecommerce.app.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class User(
     val id: Long? = null,
-    val username: String,
-    val email: String,
-    val role: String? = "USER"
+    val username: String? = null,
+    val email: String? = null,
+    val password: String? = null,
+    @SerializedName("profilePictureUrl")
+    val profilePictureUrl: String? = null,
+    val role: String? = null
 )
