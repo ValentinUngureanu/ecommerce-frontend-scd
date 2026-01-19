@@ -14,6 +14,7 @@ import com.ecommerce.app.ui.screens.EditProductScreen
 import com.ecommerce.app.ui.screens.HomeScreen
 import com.ecommerce.app.ui.screens.LoginScreen
 import com.ecommerce.app.ui.screens.MyProductsScreen
+import com.ecommerce.app.ui.screens.OrderHistoryScreen
 import com.ecommerce.app.ui.screens.ProductDetailScreen
 import com.ecommerce.app.ui.screens.ProfileScreen
 import com.ecommerce.app.ui.screens.RegisterScreen
@@ -100,21 +101,31 @@ fun NavGraph(
             CartScreen(
                 cartItems = cartViewModel.cartItems,
                 onBackClick = { navController.popBackStack() },
-                onRemoveItem = { cartItem ->
-                    cartViewModel.removeFromCart(cartItem)
+                onIncreaseQuantity = { item ->
+                    cartViewModel.updateQuantity(
+                        item.id,
+                        item.quantity + 1
+                    )
                 },
-                onIncreaseQuantity = { cartItem ->
-                    // Creștem cantitatea trimitând ID-ul rândului din tabelul cart_items
-                    cartViewModel.updateQuantity(cartItem.id, cartItem.quantity + 1)
+                onDecreaseQuantity = { item ->
+                    if (item.quantity > 1) cartViewModel.updateQuantity(item.id, item.quantity - 1)
                 },
-                onDecreaseQuantity = { cartItem ->
-                    if (cartItem.quantity > 1) {
-                        // Scădem cantitatea
-                        cartViewModel.updateQuantity(cartItem.id, cartItem.quantity - 1)
-                    }
-                },
+                onRemoveItem = { item -> cartViewModel.removeFromCart(item) },
                 onCheckoutClick = {
-                    // Logica de comandă
+                    // Aici chemăm funcția de checkout pe care am pregătit-o în ViewModel
+                    cartViewModel.checkout(
+                        onSuccess = { orderNumber ->
+                            // Putem afișa un log sau naviga la un ecran de succes
+                            println("Succes! Comanda nr: $orderNumber")
+                            navController.navigate(Screen.Home.route) {
+                                popUpTo(Screen.Home.route) { inclusive = true }
+                            }
+                        },
+                        onError = { message ->
+                            // Aici poți afișa un Snackbar sau un Toast cu eroarea
+                            println("Eroare: $message")
+                        }
+                    )
                 }
             )
         }
@@ -133,6 +144,12 @@ fun NavGraph(
                 navController = navController,
                 authViewModel = authViewModel,
                 sessionManager = sessionManager
+            )
+        }
+        composable(route = "order_history") {
+            OrderHistoryScreen(
+                navController = navController,
+                viewModel = cartViewModel // Trimitem doar cartViewModel (care conține deja sessionManager)
             )
         }
 

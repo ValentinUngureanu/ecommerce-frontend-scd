@@ -1,6 +1,8 @@
 package com.ecommerce.app.data.network
 
 import com.ecommerce.app.data.model.CartItem
+import com.ecommerce.app.data.model.OrderHistoryItem
+import com.ecommerce.app.data.model.OrderResponse
 import com.ecommerce.app.data.model.Product
 import com.ecommerce.app.data.model.User
 import retrofit2.Response
@@ -67,4 +69,12 @@ interface ApiService {
         @Path("cartItemId") cartItemId: Long,
         @Body request: Map<String, Int>
     ): Response<Map<String, String>>
+    @POST("api/orders/place")
+    suspend fun placeOrder(
+        @Query("userId") userId: Long
+    ): Response<OrderResponse>
+    @GET("api/orders/user/{userId}")
+    suspend fun getMyOrders(
+        @Path("userId") userId: Long
+    ): Response<List<OrderHistoryItem>>
 }

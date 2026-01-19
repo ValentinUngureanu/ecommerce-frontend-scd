@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.ecommerce.app.data.repository.AuthRepository
 import com.ecommerce.app.data.repository.CartRepository
+import com.ecommerce.app.data.repository.OrderRepository
 import com.ecommerce.app.data.repository.ProductRepository
 import com.ecommerce.app.util.SessionManager
 
@@ -14,6 +15,7 @@ class ViewModelFactory(
     private val productRepository: ProductRepository,
     private val authRepository: AuthRepository,
     private val cartRepository: CartRepository,
+    private val orderRepository: OrderRepository,
     private val sessionManager: SessionManager
 ) : ViewModelProvider.Factory {
 
@@ -28,7 +30,7 @@ class ViewModelFactory(
             }
             // --- ADAUGĂ ACEASTĂ RAMURĂ ---
             modelClass.isAssignableFrom(CartViewModel::class.java) -> {
-                CartViewModel( cartRepository, sessionManager) as T
+                CartViewModel( cartRepository, orderRepository, sessionManager ) as T
             }
             // -----------------------------
             else -> throw IllegalArgumentException("Clasă ViewModel necunoscută: ${modelClass.name}")
