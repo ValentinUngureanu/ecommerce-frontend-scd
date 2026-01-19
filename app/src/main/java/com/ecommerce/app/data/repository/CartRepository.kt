@@ -7,4 +7,5 @@ interface CartRepository {
     suspend fun getCart(userId: Long): Response<List<CartItem>>
     suspend fun addToCart(userId: Long, productId: Long): Response<Map<String, String>>
     suspend fun removeFromCart(cartItemId: Long): Response<Map<String, String>>
+    suspend fun updateQuantity(cartItemId: Long, quantity: Int): Response<Map<String, String>>
 }

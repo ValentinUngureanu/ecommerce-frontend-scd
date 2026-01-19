@@ -19,4 +19,11 @@ class CartRepositoryImpl(private val apiService: ApiService) : CartRepository {
     override suspend fun removeFromCart(cartItemId: Long): Response<Map<String, String>> {
         return apiService.removeFromCart(cartItemId)
     }
+
+    override suspend fun updateQuantity(
+        cartItemId: Long,
+        quantity: Int
+    ): Response<Map<String, String>> {
+        return apiService.updateQuantity(cartItemId, mapOf("quantity" to quantity))
+    }
 }

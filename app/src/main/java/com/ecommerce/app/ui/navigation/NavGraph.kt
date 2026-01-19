@@ -98,13 +98,23 @@ fun NavGraph(
         // --- COȘ DE CUMPĂRĂTURI ---
         composable(route = Screen.Cart.route) {
             CartScreen(
-                cartItems = cartViewModel.cartItems, // Datele reale din ViewModel
+                cartItems = cartViewModel.cartItems,
                 onBackClick = { navController.popBackStack() },
-                onRemoveItem = { product ->
-                    cartViewModel.removeFromCart(product)
+                onRemoveItem = { cartItem ->
+                    cartViewModel.removeFromCart(cartItem)
+                },
+                onIncreaseQuantity = { cartItem ->
+                    // Creștem cantitatea trimitând ID-ul rândului din tabelul cart_items
+                    cartViewModel.updateQuantity(cartItem.id, cartItem.quantity + 1)
+                },
+                onDecreaseQuantity = { cartItem ->
+                    if (cartItem.quantity > 1) {
+                        // Scădem cantitatea
+                        cartViewModel.updateQuantity(cartItem.id, cartItem.quantity - 1)
+                    }
                 },
                 onCheckoutClick = {
-                    // Aici va veni logica de plată
+                    // Logica de comandă
                 }
             )
         }

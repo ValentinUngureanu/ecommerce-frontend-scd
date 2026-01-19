@@ -62,4 +62,9 @@ interface ApiService {
 
     @DELETE("api/cart/delete/{cartItemId}")
     suspend fun removeFromCart(@Path("cartItemId") cartItemId: Long): Response<Map<String, String>>
+    @PUT("api/cart/update/{cartItemId}")
+    suspend fun updateQuantity(
+        @Path("cartItemId") cartItemId: Long,
+        @Body request: Map<String, Int>
+    ): Response<Map<String, String>>
 }

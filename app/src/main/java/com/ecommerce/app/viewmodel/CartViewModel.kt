@@ -53,6 +53,20 @@ class CartViewModel(
             }
         }
     }
+    fun updateQuantity(cartItemId: Long, newQuantity: Int) {
+        viewModelScope.launch {
+            try {
+                // Presupunem că ai adăugat această metodă în CartRepository
+                val response = cartRepository.updateQuantity(cartItemId, newQuantity)
+                if (response.isSuccessful) {
+                    // Reîncărcăm datele pentru a vedea noua cantitate și prețul total actualizat
+                    loadCartFromServer()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
 
     fun removeFromCart(cartItem: CartItem) {
         viewModelScope.launch {

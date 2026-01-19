@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -38,6 +39,8 @@ import com.ecommerce.app.ui.components.CartSummarySection
 fun CartScreen(
     cartItems: List<CartItem>,
     onBackClick: () -> Unit,
+    onIncreaseQuantity: (CartItem) -> Unit,
+    onDecreaseQuantity: (CartItem) -> Unit,
     onRemoveItem: (CartItem) -> Unit,
     onCheckoutClick: () -> Unit
 ) {
@@ -55,7 +58,7 @@ fun CartScreen(
                                 CircleShape
                             )
                     ) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Înapoi")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Înapoi")
                     }
                 }
             )
@@ -79,15 +82,19 @@ fun CartScreen(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     item {
+                        val totalProductsCount = cartItems.sumOf { it.quantity }
+
                         Text(
-                            text = "${cartItems.size} produse în coș",
+                            text = "$totalProductsCount produse în coș",
                             style = MaterialTheme.typography.labelLarge,
                             color = Color.Gray
                         )
                     }
                     items(cartItems) { item ->
                         CartItemCard(
-                            product = item.product,
+                            cartItem = item,
+                            onIncreaseClick = { onIncreaseQuantity(item) },
+                            onDecreaseClick = { onDecreaseQuantity(item) },
                             onRemoveClick = { onRemoveItem(item) }
                         )
                     }

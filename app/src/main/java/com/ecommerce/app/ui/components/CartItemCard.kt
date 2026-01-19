@@ -2,6 +2,7 @@ package com.ecommerce.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,7 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -23,18 +26,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.ecommerce.app.data.model.Product
+import com.ecommerce.app.data.model.CartItem
+
 
 @Composable
 fun CartItemCard(
-    product: Product,
+    cartItem: CartItem, // Folosim CartItem pentru a avea acces la .quantity
+    onIncreaseClick: () -> Unit,
+    onDecreaseClick: () -> Unit,
     onRemoveClick: () -> Unit
 ) {
+    val product = cartItem.product
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -53,13 +60,12 @@ fun CartItemCard(
                 model = product.imageUrl,
                 contentDescription = null,
                 modifier = Modifier
-                    .size(90.dp)
+                    .size(100.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentScale = ContentScale.Crop
             )
 
-            // Detalii Produs
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -71,13 +77,6 @@ fun CartItemCard(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1
                 )
-                Text(
-                    text = "Preț unitar: ${product.price} RON",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = "${product.price} RON",
@@ -85,9 +84,36 @@ fun CartItemCard(
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.ExtraBold
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Buton Minus
+                    QuantityButton(
+                        icon = Icons.Default.Remove,
+                        onClick = onDecreaseClick,
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+
+                    Text(
+                        text = cartItem.quantity.toString(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    // Buton Plus
+                    QuantityButton(
+                        icon = Icons.Default.Add,
+                        onClick = onIncreaseClick,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                    )
+                }
             }
 
-            // Buton Ștergere
+            // Buton Ștergere Completă
             IconButton(
                 onClick = onRemoveClick,
                 modifier = Modifier
@@ -107,3 +133,4 @@ fun CartItemCard(
         }
     }
 }
+
