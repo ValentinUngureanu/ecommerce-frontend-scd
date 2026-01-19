@@ -14,6 +14,14 @@ import com.ecommerce.app.data.repository.CartRepository
 import com.ecommerce.app.data.repository.OrderRepository
 import com.ecommerce.app.util.SessionManager
 import kotlinx.coroutines.launch
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+// Model simplu pentru notificările locale
+data class NotificationModel(
+    val message: String,
+    val time: String
+)
 
 class CartViewModel(
     private val cartRepository: CartRepository,
@@ -23,12 +31,29 @@ class CartViewModel(
 
     private val _cartItems = mutableStateListOf<CartItem>()
     val cartItems: List<CartItem> = _cartItems
+
     var orderHistory by mutableStateOf<List<OrderHistoryItem>>(emptyList())
         private set
+
+    // --- LOGICA PENTRU NOTIFICĂRI ---
+    // Folosim mutableStateListOf pentru ca UI-ul să se actualizeze automat
+    private val _notifications = mutableStateListOf<NotificationModel>()
+    val notifications: List<NotificationModel> = _notifications
 
     init {
         loadCartFromServer()
     }
+
+    private fun addLocalNotification(message: String) {
+        val currentTime = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
+        _notifications.add(0, NotificationModel(message, currentTime)) // Adăugăm la începutul listei
+    }
+
+    fun clearNotifications() {
+        _notifications.clear()
+    }
+    // --------------------------------
+
     fun loadOrderHistory() {
         val userId = sessionManager.getUserId()
         if (userId == -1L) return
@@ -73,19 +98,20 @@ class CartViewModel(
                 val response = cartRepository.addToCart(userId, product.id ?: 0L)
                 if (response.isSuccessful) {
                     loadCartFromServer()
+                    // NOTIFICARE: Produs adăugat
+                    addLocalNotification("Ai adăugat ${product.name} în coș.")
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
     }
+
     fun updateQuantity(cartItemId: Long, newQuantity: Int) {
         viewModelScope.launch {
             try {
-                // Presupunem că ai adăugat această metodă în CartRepository
                 val response = cartRepository.updateQuantity(cartItemId, newQuantity)
                 if (response.isSuccessful) {
-                    // Reîncărcăm datele pentru a vedea noua cantitate și prețul total actualizat
                     loadCartFromServer()
                 }
             } catch (e: Exception) {
@@ -100,6 +126,7 @@ class CartViewModel(
                 val response = cartRepository.removeFromCart(cartItem.id)
                 if (response.isSuccessful) {
                     _cartItems.remove(cartItem)
+                    addLocalNotification("Ai eliminat ${cartItem.product.name} din coș.")
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -110,18 +137,20 @@ class CartViewModel(
     fun getTotalPrice(): Double {
         return _cartItems.sumOf { it.product.price * it.quantity }
     }
+
     fun checkout(onSuccess: (String) -> Unit, onError: (String) -> Unit) {
         val userId = sessionManager.getUserId()
         if (userId == -1L) return
 
         viewModelScope.launch {
             try {
-                // Folosim orderRepository pentru a plasa comanda în baza de date MySQL
                 val response = orderRepository.placeOrder(userId)
 
                 if (response.isSuccessful) {
-                    _cartItems.clear() // Golește lista din interfață (Android)
+                    _cartItems.clear()
                     val orderNo = response.body()?.orderNumber ?: "N/A"
+                    // NOTIFICARE: Comandă plasată
+                    addLocalNotification("Comanda $orderNo a fost plasată cu succes! 🎉")
                     onSuccess(orderNo)
                 } else {
                     onError("Eroare server: ${response.code()}")
@@ -131,5 +160,4 @@ class CartViewModel(
             }
         }
     }
-
 }

@@ -29,9 +29,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.ecommerce.app.data.model.Product
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProductDetailScreen(
@@ -48,9 +54,15 @@ fun ProductDetailScreen(
     onBackClick: () -> Unit,
     onAddToCart: (Product) -> Unit
 ) {
+    // State-ul pentru gestionarea notificărilor (Snackbar)
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
     val isOutOfStock = product.stock <= 0
 
     Scaffold(
+        // Host-ul pentru Snackbar, plasat automat deasupra BottomBar-ului
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -75,8 +87,18 @@ fun ProductDetailScreen(
                     }
 
                     Button(
-                        onClick = { onAddToCart(product) },
-                        enabled = !isOutOfStock, // Dezactivăm butonul dacă nu e stoc
+                        onClick = {
+                            onAddToCart(product)
+                            // Afișăm notificarea când se apasă pe buton
+                            scope.launch {
+                                snackbarHostState.currentSnackbarData?.dismiss()
+                                snackbarHostState.showSnackbar(
+                                    message = "${product.name} a fost adăugat în coș!",
+                                    duration = SnackbarDuration.Short
+                                )
+                            }
+                        },
+                        enabled = !isOutOfStock,
                         modifier = Modifier
                             .weight(1f)
                             .height(56.dp),
@@ -114,7 +136,7 @@ fun ProductDetailScreen(
                     contentScale = ContentScale.Crop
                 )
 
-                // Buton Back integrat în stilul Olive
+                // Buton Back
                 IconButton(
                     onClick = onBackClick,
                     modifier = Modifier
@@ -189,7 +211,7 @@ fun ProductDetailScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    // Adăugăm info despre vânzător dacă există
+                    // Info Vânzător
                     product.user?.let { seller ->
                         Spacer(Modifier.height(24.dp))
                         Text("Vândut de: ${seller.username}", fontWeight = FontWeight.Medium)
