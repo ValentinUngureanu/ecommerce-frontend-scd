@@ -10,5 +10,7 @@ data class User(
     val password: String? = null,
     @SerializedName("profilePictureUrl")
     val profilePictureUrl: String? = null,
-    val role: String? = null
+    val role: String? = null,
+    val phone: String? = null,
+    val location: String? = null
 )

@@ -57,7 +57,8 @@ fun NavGraph(
                 onProfileClick = {
                     navController.navigate(Screen.Profile.route)
                 },
-                sessionManager = sessionManager
+                sessionManager = sessionManager,
+                authViewModel = authViewModel
             )
         }
 
@@ -143,6 +144,13 @@ fun NavGraph(
                 // Dacă dintr-un motiv anume produsul nu e găsit, ne întoarcem
                 LaunchedEffect(Unit) { navController.popBackStack() }
             }
+        }
+        composable("settings") {
+            SettingsScreen(
+                navController = navController,
+                authViewModel = authViewModel, // ViewModel-ul care are currentUser
+                sessionManager = sessionManager
+            )
         }
     }
 }

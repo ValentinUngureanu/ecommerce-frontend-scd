@@ -69,36 +69,15 @@ fun ProfileScreen(
     sessionManager: SessionManager,
     authViewModel: AuthViewModel
 ) {
-    val context = LocalContext.current
     val user = authViewModel.currentUser
     val userId = sessionManager.getUserId()
 
-    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
-
-    val photoPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                val contentResolver = context.contentResolver
-                val takeFlags: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION
-                contentResolver.takePersistableUriPermission(uri, takeFlags)
-
-                authViewModel.updateProfilePicture(userId, uri.toString())
-            } catch (e: Exception) {
-                Log.e("ProfileScreen", "Eroare la persistarea permisiunii: ${e.message}")
-            }
-        }
-    }
-
+    // Încărcăm datele dacă nu sunt deja prezente
     LaunchedEffect(Unit) {
         if (userId != -1L && authViewModel.currentUser == null) {
             authViewModel.loadUserProfile(userId)
         }
     }
-
-    var profileImageUrl by remember { mutableStateOf("") }
-    var showPhotoDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background
@@ -108,10 +87,11 @@ fun ProfileScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+            // --- HEADER SECTION ---
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(220.dp)
+                    .height(200.dp) // Redus puțin pentru că nu mai avem butonul de foto
             ) {
                 Box(
                     modifier = Modifier
@@ -143,66 +123,49 @@ fun ProfileScreen(
                     )
                 }
 
+                // POZA DE PROFIL (Doar vizualizare)
                 Column(
                     modifier = Modifier.align(Alignment.BottomCenter),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box(contentAlignment = Alignment.BottomEnd) {
+                    Surface(
+                        modifier = Modifier.size(120.dp),
+                        shape = CircleShape,
+                        shadowElevation = 10.dp,
+                        color = Color.White
+                    ) {
                         Surface(
-                            modifier = Modifier.size(120.dp),
+                            modifier = Modifier
+                                .padding(4.dp)
+                                .fillMaxSize(),
                             shape = CircleShape,
-                            shadowElevation = 10.dp,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.surfaceVariant
                         ) {
-                            Surface(
-                                modifier = Modifier
-                                    .padding(4.dp)
-                                    .fillMaxSize(),
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surfaceVariant
-                            ) {
-                                if (user?.profilePictureUrl.isNullOrEmpty()) {
-                                    Icon(
-                                        Icons.Default.Person,
-                                        null,
-                                        Modifier.padding(25.dp),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                } else {
-                                    AsyncImage(
-                                        model = user.profilePictureUrl.toUri(),// authViewModel.currentUser?.profilePictureUrl?.toUri(),
-                                        contentDescription = "Imagine Profil",
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .clip(CircleShape),
-                                        contentScale = ContentScale.Crop
-                                    )
-                                }
+                            if (user?.profilePictureUrl.isNullOrEmpty()) {
+                                Icon(
+                                    Icons.Default.Person,
+                                    null,
+                                    Modifier.padding(25.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            } else {
+                                AsyncImage(
+                                    model = user?.profilePictureUrl?.toUri(),
+                                    contentDescription = "Imagine Profil",
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(CircleShape),
+                                    contentScale = ContentScale.Crop
+                                )
                             }
                         }
-
-                        FilledIconButton(
-                            onClick = {
-                                photoPickerLauncher.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                )
-                            },
-                            modifier = Modifier
-                                .size(34.dp)
-                                .border(2.dp, Color.White, CircleShape),
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.secondary
-                            )
-                        ) {
-                            Icon(Icons.Default.AddAPhoto, null, modifier = Modifier.size(16.dp))
-                        }
-
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // DATE UTILIZATOR
             Text(
                 text = user?.username ?: "Utilizator",
                 style = MaterialTheme.typography.headlineMedium,
@@ -220,6 +183,7 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
+            // MENIU OPȚIUNI
             Box(modifier = Modifier.padding(horizontal = 24.dp)) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -234,21 +198,19 @@ fun ProfileScreen(
                             title = "Adaugă Produs",
                             subtitle = "Pune ceva nou la vânzare",
                             icon = Icons.Default.AddCircleOutline,
-                            onClick = {
-                                navController.navigate(Screen.AddProduct.route)
-                            }
+                            onClick = { navController.navigate(Screen.AddProduct.route) }
                         )
                         ProfileMenuItem(
                             title = "Produsele Mele",
                             subtitle = "Anunțurile tale active",
                             icon = Icons.Default.Inventory,
-                            onClick = {navController.navigate(Screen.MyProducts.route) }
+                            onClick = { navController.navigate(Screen.MyProducts.route) }
                         )
                         ProfileMenuItem(
                             title = "Setări Cont",
                             subtitle = "Date personale și securitate",
                             icon = Icons.Default.Settings,
-                            onClick = { }
+                            onClick = { navController.navigate("settings") } // Duce la ecranul de editare
                         )
                         ProfileMenuItem(
                             title = "Deconectare",
@@ -266,32 +228,5 @@ fun ProfileScreen(
                 }
             }
         }
-    }
-
-    if (showPhotoDialog) {
-        AlertDialog(
-            onDismissRequest = { showPhotoDialog = false },
-            title = { Text("Schimbă poza de profil") },
-            text = {
-                OutlinedTextField(
-                    value = profileImageUrl,
-                    onValueChange = { profileImageUrl = it },
-                    label = { Text("Link URL imagine") },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (profileImageUrl.isNotEmpty()) {
-                        authViewModel.updateProfilePicture(userId, profileImageUrl)
-                    }
-                    showPhotoDialog = false
-                }) { Text("Salvează") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPhotoDialog = false }) { Text("Anulează") }
-            }
-        )
     }
 }

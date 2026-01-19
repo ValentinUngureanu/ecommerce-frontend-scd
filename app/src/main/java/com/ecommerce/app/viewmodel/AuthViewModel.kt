@@ -133,5 +133,25 @@ class AuthViewModel(
             }
         }
     }
+    fun updateAccount(userId: Long, updatedUser: User, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            isLoading = true
+            try {
+                val response = repository.updateUser(userId, updatedUser)
+                if (response.isSuccessful) {
+                    currentUser = response.body()
+                    // Actualizăm și poza în sesiune dacă s-a schimbat
+                    sessionManager.saveProfilePictureUrl(currentUser?.profilePictureUrl)
+                    onSuccess()
+                } else {
+                    errorMessage = "Eroare la actualizarea profilului"
+                }
+            } catch (e: Exception) {
+                errorMessage = "Eroare de rețea"
+            } finally {
+                isLoading = false
+            }
+        }
+    }
 
 }
