@@ -73,17 +73,31 @@ class AuthViewModel(
                     withContext(Dispatchers.Main) {
                         currentUser = userData
 
-                        // --- MODIFICARE AICI ---
-                        // Actualizăm URL-ul din sesiune în caz că s-a schimbat pe server
-                        sessionManager.saveProfilePictureUrl(userData?.profilePictureUrl)
+                        // Sincronizăm SessionManager cu TOATE datele noi de pe server
+                        userData?.let {
+                            sessionManager.saveProfilePictureUrl(it.profilePictureUrl)
+                            // Salvăm și restul datelor pentru a le avea offline la următorul start
+                            sessionManager.saveUsername(it.username ?: "")
+                            sessionManager.saveEmail(it.email ?: "")
+
+                            // Dacă ai creat metode în SessionManager pentru phone și location:
+                             sessionManager.savePhone(it.phone ?: "")
+                             sessionManager.saveLocation(it.location ?: "")
+                        }
 
                         isLoading = false
+                        errorMessage = null // Resetăm eroarea dacă a reușit
+                    }
+                } else {
+                    withContext(Dispatchers.Main) {
+                        isLoading = false
+                        errorMessage = "Utilizatorul nu a fost găsit."
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     isLoading = false
-                    errorMessage = "Eroare la auto-logare: ${e.message}"
+                    errorMessage = "Eroare la încărcarea profilului: ${e.message}"
                 }
             }
         }
@@ -133,21 +147,28 @@ class AuthViewModel(
             }
         }
     }
-    fun updateAccount(userId: Long, updatedUser: User, onSuccess: () -> Unit) {
+    fun updateAccount(id: Long, user: User, onSuccess: () -> Unit) {
         viewModelScope.launch {
             isLoading = true
             try {
-                val response = repository.updateUser(userId, updatedUser)
+                val response = repository.updateUser(id, user)
                 if (response.isSuccessful) {
-                    currentUser = response.body()
-                    // Actualizăm și poza în sesiune dacă s-a schimbat
-                    sessionManager.saveProfilePictureUrl(currentUser?.profilePictureUrl)
+                    val updatedUser = response.body()
+                    currentUser = updatedUser
+
+                    // SALVĂM TOTUL ÎN SESSION MANAGER
+                    updatedUser?.let {
+                        sessionManager.saveUsername(it.username)
+                        sessionManager.saveEmail(it.email)
+                        sessionManager.savePhone(it.phone)
+                        sessionManager.saveLocation(it.location)
+                        sessionManager.saveProfilePictureUrl(it.profilePictureUrl)
+                    }
+
                     onSuccess()
-                } else {
-                    errorMessage = "Eroare la actualizarea profilului"
                 }
             } catch (e: Exception) {
-                errorMessage = "Eroare de rețea"
+                errorMessage = e.message
             } finally {
                 isLoading = false
             }

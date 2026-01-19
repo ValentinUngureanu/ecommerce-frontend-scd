@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,29 +37,41 @@ fun InfoField(
             onValueChange = onValueChange,
             label = { Text(label) },
             modifier = Modifier.fillMaxWidth(),
-            leadingIcon = { Icon(icon, null) },
-            shape = RoundedCornerShape(12.dp)
+            leadingIcon = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true,
+            // Opțional: Adaugă logică pentru tipul de tastatură bazat pe label
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = if (label == "Telefon") androidx.compose.ui.text.input.KeyboardType.Phone
+                else androidx.compose.ui.text.input.KeyboardType.Text
+            )
         )
     } else {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp),
+                .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                icon,
-                null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
-            )
+            Surface(
+                modifier = Modifier.size(40.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer
+            ) {
+                Icon(
+                    icon,
+                    null,
+                    modifier = Modifier.padding(8.dp).size(20.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
             Spacer(modifier = Modifier.width(16.dp))
             Column {
                 Text(label, style = MaterialTheme.typography.labelMedium, color = Color.Gray)
                 Text(
-                    value,
+                    value.ifEmpty { "Nespecificat" },
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }

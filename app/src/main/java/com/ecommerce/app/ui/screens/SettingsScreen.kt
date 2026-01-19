@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -70,6 +71,7 @@ import com.ecommerce.app.ui.components.InfoField
 import com.ecommerce.app.util.SessionManager
 import com.ecommerce.app.viewmodel.AuthViewModel
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -81,43 +83,46 @@ fun SettingsScreen(
     val user = authViewModel.currentUser
     val userId = sessionManager.getUserId()
 
+    // Controlul modului de editare
     var isEditing by remember { mutableStateOf(false) }
 
-    // State-uri pentru date
-    var username by remember { mutableStateOf(user?.username ?: "") }
-    var email by remember { mutableStateOf(user?.email ?: "") }
-    var profileUrl by remember { mutableStateOf(user?.profilePictureUrl ?: "") }
-    var phone by remember { mutableStateOf("Nespecificat") }
-    var location by remember { mutableStateOf("Nespecificat") }
+    // State-uri pentru date (inițializate din ViewModel sau SessionManager)
+    var username by remember { mutableStateOf(user?.username ?: sessionManager.getUsername()) }
+    var email by remember { mutableStateOf(user?.email ?: sessionManager.getEmail()) }
+    var profileUrl by remember {
+        mutableStateOf(
+            user?.profilePictureUrl ?: sessionManager.getProfilePictureUrl() ?: ""
+        )
+    }
+    var phone by remember { mutableStateOf(user?.phone ?: sessionManager.getPhone()) }
+    var location by remember { mutableStateOf(user?.location ?: sessionManager.getLocation()) }
 
-    // Parole
+    // State-uri pentru parole
     var oldPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
 
-    // --- LOGICA DE FOTO PICKER (Copiata din ProfileScreen) ---
+    // Launcher pentru alegerea pozei din galerie
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
         if (uri != null) {
             try {
-                // Persistăm permisiunea pentru a putea vedea poza și după restart
                 val contentResolver = context.contentResolver
                 val takeFlags: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION
                 contentResolver.takePersistableUriPermission(uri, takeFlags)
 
-                // Actualizăm local preview-ul
                 profileUrl = uri.toString()
-
-                // Trimitem la server
                 authViewModel.updateProfilePicture(userId, uri.toString())
             } catch (e: Exception) {
-                Log.e("SettingsScreen", "Eroare permisiune: ${e.message}")
+                Log.e("SettingsScreen", "Eroare permisiune foto: ${e.message}")
             }
         }
     }
 
-    Scaffold { padding ->
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -128,6 +133,7 @@ fun SettingsScreen(
             Box(modifier = Modifier
                 .fillMaxWidth()
                 .height(220.dp)) {
+                // Background colorat (Curbat)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -136,6 +142,7 @@ fun SettingsScreen(
                         .background(MaterialTheme.colorScheme.primary)
                 )
 
+                // Buton Înapoi
                 IconButton(
                     onClick = {
                         if (isEditing) isEditing = false else navController.popBackStack()
@@ -145,7 +152,7 @@ fun SettingsScreen(
                     Icon(Icons.Default.ArrowBackIosNew, null, tint = Color.White)
                 }
 
-                // POZA DE PROFIL (Cu logica de click la editare)
+                // POZA DE PROFIL (overlapping header)
                 Box(modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .size(120.dp)) {
@@ -167,7 +174,7 @@ fun SettingsScreen(
                     ) {
                         AsyncImage(
                             model = profileUrl.ifEmpty { R.drawable.ic_launcher_background },
-                            contentDescription = null,
+                            contentDescription = "Profile Picture",
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(CircleShape),
@@ -175,6 +182,7 @@ fun SettingsScreen(
                         )
                     }
 
+                    // Iconița de Editare Foto
                     if (isEditing) {
                         Box(
                             modifier = Modifier
@@ -195,43 +203,36 @@ fun SettingsScreen(
                 }
             }
 
-            // --- FORMULAR ---
+            // --- FORMULAR DATE ---
             Column(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 InfoField(
-                    label = "Username",
-                    value = username,
-                    isEditing = isEditing,
-                    onValueChange = { username = it },
-                    icon = Icons.Default.Person
+                    label = "Username", value = username, isEditing = isEditing,
+                    onValueChange = { username = it }, icon = Icons.Default.Person
                 )
                 InfoField(
-                    label = "Email",
-                    value = email,
-                    isEditing = isEditing,
-                    onValueChange = { email = it },
-                    icon = Icons.Default.Email
+                    label = "Email", value = email, isEditing = isEditing,
+                    onValueChange = { email = it }, icon = Icons.Default.Email
                 )
                 InfoField(
-                    label = "Telefon",
-                    value = phone,
-                    isEditing = isEditing,
-                    onValueChange = { phone = it },
-                    icon = Icons.Default.Phone
+                    label = "Telefon", value = phone, isEditing = isEditing,
+                    onValueChange = { phone = it }, icon = Icons.Default.Phone
                 )
                 InfoField(
-                    label = "Locație",
-                    value = location,
-                    isEditing = isEditing,
-                    onValueChange = { location = it },
-                    icon = Icons.Default.LocationOn
+                    label = "Locație", value = location, isEditing = isEditing,
+                    onValueChange = { location = it }, icon = Icons.Default.LocationOn
                 )
 
+                // Secțiune Parolă (doar în mod editare)
                 if (isEditing) {
                     Divider(modifier = Modifier.padding(vertical = 8.dp))
-                    Text("Schimbă Parola", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Securitate cont",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
 
                     OutlinedTextField(
                         value = oldPassword, onValueChange = { oldPassword = it },
@@ -250,23 +251,31 @@ fun SettingsScreen(
                         label = { Text("Confirmă Parola") }, modifier = Modifier.fillMaxWidth(),
                         visualTransformation = PasswordVisualTransformation(),
                         shape = RoundedCornerShape(12.dp),
-                        isError = newPassword != confirmPassword
+                        isError = newPassword != confirmPassword && confirmPassword.isNotEmpty()
                     )
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
+                // BUTON SALVARE / EDITARE
                 Button(
                     onClick = {
                         if (isEditing) {
-                            val updated = user?.copy(
+                            val updatedUser = user?.copy(
                                 username = username,
                                 email = email,
-                                profilePictureUrl = profileUrl
+                                profilePictureUrl = profileUrl,
+                                phone = phone,
+                                location = location,
+                                password = if (newPassword.isNotEmpty()) newPassword else user.password
                             )
-                            if (updated != null) {
-                                authViewModel.updateAccount(user.id!!, updated) {
+
+                            if (updatedUser != null && userId != -1L) {
+                                authViewModel.updateAccount(userId, updatedUser) {
                                     isEditing = false
+                                    oldPassword = ""
+                                    newPassword = ""
+                                    confirmPassword = ""
                                 }
                             }
                         } else {
@@ -277,9 +286,22 @@ fun SettingsScreen(
                         .fillMaxWidth()
                         .height(56.dp),
                     shape = RoundedCornerShape(16.dp),
-                    enabled = if (isEditing) (newPassword == confirmPassword) else true
+                    enabled = !authViewModel.isLoading && (if (isEditing) (newPassword == confirmPassword) else true),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isEditing) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
+                    )
                 ) {
-                    Text(if (isEditing) "Salvează Modificările" else "Editează Profilul")
+                    if (authViewModel.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Icon(if (isEditing) Icons.Default.Check else Icons.Default.Edit, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (isEditing) "Salvează Modificările" else "Editează Profilul")
+                    }
                 }
             }
         }
