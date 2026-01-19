@@ -8,12 +8,21 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.ecommerce.app.data.model.Product
-import com.ecommerce.app.ui.screens.*
+import com.ecommerce.app.ui.screens.AddProductScreen
+import com.ecommerce.app.ui.screens.CartScreen
+import com.ecommerce.app.ui.screens.EditProductScreen
+import com.ecommerce.app.ui.screens.HomeScreen
+import com.ecommerce.app.ui.screens.LoginScreen
+import com.ecommerce.app.ui.screens.MyProductsScreen
+import com.ecommerce.app.ui.screens.ProductDetailScreen
+import com.ecommerce.app.ui.screens.ProfileScreen
+import com.ecommerce.app.ui.screens.RegisterScreen
+import com.ecommerce.app.ui.screens.SettingsScreen
 import com.ecommerce.app.ui.state.ProductUiState
 import com.ecommerce.app.util.SessionManager
-import com.ecommerce.app.viewmodel.ProductViewModel
 import com.ecommerce.app.viewmodel.AuthViewModel
+import com.ecommerce.app.viewmodel.CartViewModel
+import com.ecommerce.app.viewmodel.ProductViewModel
 
 
 @Composable
@@ -21,15 +30,17 @@ fun NavGraph(
     navController: NavHostController,
     productViewModel: ProductViewModel,
     authViewModel: AuthViewModel,
+    cartViewModel: CartViewModel,
     sessionManager: SessionManager
 ) {
+    // Decidem de unde pornește aplicația
     val startRoute = if (sessionManager.isLoggedIn()) Screen.Home.route else Screen.Login.route
 
     NavHost(
         navController = navController,
         startDestination = startRoute
     ) {
-
+        // --- AUTENTIFICARE ---
         composable(route = Screen.Login.route) {
             LoginScreen(
                 navController = navController,
@@ -44,10 +55,12 @@ fun NavGraph(
             )
         }
 
-
         composable(route = Screen.Home.route) {
             HomeScreen(
                 viewModel = productViewModel,
+                authViewModel = authViewModel,
+                cartViewModel = cartViewModel,
+                sessionManager = sessionManager,
                 onProductClick = { product ->
                     navController.navigate(Screen.Details.createRoute(product.id ?: 0))
                 },
@@ -56,12 +69,11 @@ fun NavGraph(
                 },
                 onProfileClick = {
                     navController.navigate(Screen.Profile.route)
-                },
-                sessionManager = sessionManager,
-                authViewModel = authViewModel
+                }
             )
         }
 
+        // --- DETALII PRODUS ---
         composable(
             route = Screen.Details.route,
             arguments = listOf(
@@ -76,19 +88,28 @@ fun NavGraph(
                 ProductDetailScreen(
                     product = product,
                     onBackClick = { navController.popBackStack() },
-                    onAddToCart = { /* Logica de coș */ }
+                    onAddToCart = {
+                        cartViewModel.addToCart(product)
+                    }
                 )
             }
         }
 
+        // --- COȘ DE CUMPĂRĂTURI ---
         composable(route = Screen.Cart.route) {
             CartScreen(
-                cartItems = emptyList(),
+                cartItems = cartViewModel.cartItems, // Datele reale din ViewModel
                 onBackClick = { navController.popBackStack() },
-                onRemoveItem = { /* Logica */ },
-                onCheckoutClick = { /* Logica */ }
+                onRemoveItem = { product ->
+                    cartViewModel.removeFromCart(product)
+                },
+                onCheckoutClick = {
+                    // Aici va veni logica de plată
+                }
             )
         }
+
+        // --- PROFIL ȘI SETĂRI ---
         composable(route = Screen.Profile.route) {
             ProfileScreen(
                 navController = navController,
@@ -96,42 +117,35 @@ fun NavGraph(
                 authViewModel = authViewModel
             )
         }
-        composable(Screen.AddProduct.route) {
-            // Încercăm să recuperăm produsul dacă navigăm din MyProducts (Edit)
-            val productToEdit = navController.previousBackStackEntry
-                ?.savedStateHandle
-                ?.get<Product>("product_to_edit")
 
+        composable("settings") {
+            SettingsScreen(
+                navController = navController,
+                authViewModel = authViewModel,
+                sessionManager = sessionManager
+            )
+        }
+
+        // --- MANAGEMENT PRODUSE (VÂNZĂTOR) ---
+        composable(Screen.MyProducts.route) {
+            MyProductsScreen(navController, productViewModel, sessionManager)
+        }
+
+        composable(Screen.AddProduct.route) {
             AddProductScreen(
                 navController = navController,
                 productViewModel = productViewModel,
-                sessionManager = sessionManager,
-
+                sessionManager = sessionManager
             )
-
-            // Opțional: Ștergem produsul din handle după ce l-am citit ca să nu
-            // rămână acolo la următoarea deschidere a ecranului
-            LaunchedEffect(Unit) {
-                navController.previousBackStackEntry?.savedStateHandle?.remove<Product>("product_to_edit")
-            }
         }
 
-        composable(Screen.MyProducts.route) {
-            MyProductsScreen(navController, productViewModel, sessionManager)
-        }
-
-        composable(Screen.MyProducts.route) {
-            MyProductsScreen(navController, productViewModel, sessionManager)
-        }
-        // În NavGraph.kt, adaugă această destinație:
         composable(
             route = "edit_product/{productId}",
             arguments = listOf(navArgument("productId") { type = NavType.LongType })
         ) { backStackEntry ->
             val productId = backStackEntry.arguments?.getLong("productId") ?: 0L
-
-            // Căutăm produsul în lista de "Produsele Mele" din ViewModel
-            val product = productViewModel.myProducts.collectAsState().value.find { it.id == productId }
+            val product =
+                productViewModel.myProducts.collectAsState().value.find { it.id == productId }
 
             if (product != null) {
                 EditProductScreen(
@@ -141,16 +155,8 @@ fun NavGraph(
                     product = product
                 )
             } else {
-                // Dacă dintr-un motiv anume produsul nu e găsit, ne întoarcem
                 LaunchedEffect(Unit) { navController.popBackStack() }
             }
-        }
-        composable("settings") {
-            SettingsScreen(
-                navController = navController,
-                authViewModel = authViewModel, // ViewModel-ul care are currentUser
-                sessionManager = sessionManager
-            )
         }
     }
 }

@@ -29,29 +29,27 @@ import com.ecommerce.app.ui.components.TopBar
 import com.ecommerce.app.ui.state.ProductUiState
 import com.ecommerce.app.util.SessionManager
 import com.ecommerce.app.viewmodel.AuthViewModel
+import com.ecommerce.app.viewmodel.CartViewModel
 import com.ecommerce.app.viewmodel.ProductViewModel
+
+
 
 
 @Composable
 fun HomeScreen(
     viewModel: ProductViewModel,
-    authViewModel: AuthViewModel, // Adăugat pentru reactivitatea profilului
+    authViewModel: AuthViewModel,
+    cartViewModel: CartViewModel, // Adăugat pentru gestionarea coșului
     sessionManager: SessionManager,
     onProductClick: (Product) -> Unit,
     onCartClick: () -> Unit,
     onProfileClick: () -> Unit
 ) {
-    // 1. Observăm utilizatorul curent. Când authViewModel.currentUser se schimbă,
-    // HomeScreen se va recompune automat.
     val currentUser = authViewModel.currentUser
-
-    // 2. Extragem URL-ul pozei. Dacă user-ul e încărcat în memorie, îl folosim pe acela.
-    // Altfel, luăm valoarea salvată în sesiune (până când loadUserProfile termină treaba).
     val profileUrl = currentUser?.profilePictureUrl ?: sessionManager.getProfilePictureUrl()
-
     val state = viewModel.uiState
 
-    // 3. Forțăm încărcarea profilului la pornire dacă avem ID dar nu avem datele în ViewModel
+    // Încărcăm profilul dacă este necesar
     LaunchedEffect(Unit) {
         val savedId = sessionManager.getUserId()
         if (savedId != -1L && authViewModel.currentUser == null) {
@@ -64,13 +62,13 @@ fun HomeScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // --- CONȚINUTUL PAGINII (Grid-ul de produse) ---
+        // --- GRID PRODUSE ---
         when (state) {
             is ProductUiState.Success -> {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     contentPadding = PaddingValues(
-                        top = 110.dp, // Spațiu suficient pentru TopBar-ul de deasupra
+                        top = 110.dp,
                         start = 16.dp,
                         end = 16.dp,
                         bottom = 16.dp
@@ -83,7 +81,10 @@ fun HomeScreen(
                         ProductCard(
                             product = product,
                             onClick = { onProductClick(product) },
-                            onAddToCart = { /* Implementare ulterioară */ }
+                            onAddToCart = {
+                                // ACȚIUNE: Adăugăm produsul în lista din CartViewModel
+                                cartViewModel.addToCart(product)
+                            }
                         )
                     }
                 }
@@ -102,18 +103,19 @@ fun HomeScreen(
             }
         }
 
-        // --- TOP BAR (Fixat deasupra, cu fundal transparent/tonal) ---
+        // --- TOP BAR (Fixat sus) ---
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
-            tonalElevation = 8.dp // Am redus puțin tonalElevation pentru un aspect mai curat
+            tonalElevation = 8.dp
         ) {
             Column {
-                // Respectăm bara de status a telefonului
                 Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
 
                 TopBar(
-                    profileImageUrl = profileUrl, // URL-ul reactiv
+                    profileImageUrl = profileUrl,
+                    // Opțional: Dacă TopBar suportă cartBadgeCount, pasăm mărimea listei
+                    // cartBadgeCount = cartViewModel.cartItems.size,
                     onSearch = { query -> viewModel.searchProducts(query) },
                     onProfileClick = onProfileClick,
                     onNotificationsClick = { /* Implementare ulterioară */ },

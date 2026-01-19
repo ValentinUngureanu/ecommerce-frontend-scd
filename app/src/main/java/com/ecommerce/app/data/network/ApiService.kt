@@ -1,5 +1,6 @@
 package com.ecommerce.app.data.network
 
+import com.ecommerce.app.data.model.CartItem
 import com.ecommerce.app.data.model.Product
 import com.ecommerce.app.data.model.User
 import retrofit2.Response
@@ -51,4 +52,14 @@ interface ApiService {
 
     @GET("api/products/user/{userId}")
     suspend fun getProductsByUser(@Path("userId") userId: Long): List<Product>
+
+    // ApiService.kt
+    @GET("api/cart/user/{userId}")
+    suspend fun getCart(@Path("userId") userId: Long): Response<List<CartItem>>
+
+    @POST("api/cart/add")
+    suspend fun addToCart(@Body request: Map<String, Long>): Response<Map<String, String>>
+
+    @DELETE("api/cart/delete/{cartItemId}")
+    suspend fun removeFromCart(@Path("cartItemId") cartItemId: Long): Response<Map<String, String>>
 }

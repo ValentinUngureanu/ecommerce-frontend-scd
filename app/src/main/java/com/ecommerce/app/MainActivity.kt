@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.compose.rememberNavController
 import com.ecommerce.app.data.network.RetrofitClient
 import com.ecommerce.app.data.repository.impl.AuthRepositoryImpl
+import com.ecommerce.app.data.repository.impl.CartRepositoryImpl
 import com.ecommerce.app.data.repository.impl.ProductRepositoryImpl
 import com.ecommerce.app.ui.navigation.NavGraph
 import com.ecommerce.app.ui.theme.EcommerceAppTheme
@@ -24,13 +25,17 @@ class MainActivity : ComponentActivity() {
         val sessionManager = SessionManager(this)
         val productRepository = ProductRepositoryImpl(apiService)
         val authRepository = AuthRepositoryImpl(apiService)
+        val cartRepository = CartRepositoryImpl(apiService)
+
         val factory = ViewModelFactory(
             productRepository = productRepository,
             authRepository = authRepository,
+            cartRepository = cartRepository,
             sessionManager = sessionManager
         )
         val productViewModel = ViewModelProvider(this, factory)[ProductViewModel::class.java]
         val authViewModel = ViewModelProvider(this, factory)[AuthViewModel::class.java]
+        val cartViewModel = ViewModelProvider(this, factory)[com.ecommerce.app.viewmodel.CartViewModel::class.java]
 
         setContent {
 
@@ -40,6 +45,7 @@ class MainActivity : ComponentActivity() {
                     navController = navController,
                     productViewModel = productViewModel,
                     authViewModel = authViewModel,
+                    cartViewModel = cartViewModel,
                     sessionManager = sessionManager
                 )
             }
