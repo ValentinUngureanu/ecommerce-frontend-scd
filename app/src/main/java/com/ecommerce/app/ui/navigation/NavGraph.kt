@@ -56,7 +56,8 @@ fun NavGraph(
                 },
                 onProfileClick = {
                     navController.navigate(Screen.Profile.route)
-                }
+                },
+                sessionManager = sessionManager
             )
         }
 

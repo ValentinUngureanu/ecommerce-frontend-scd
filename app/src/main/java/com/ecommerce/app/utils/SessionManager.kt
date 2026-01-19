@@ -26,4 +26,10 @@ class SessionManager(context: Context) {
     fun isLoggedIn(): Boolean {
         return getUserId() != -1L
     }
+    fun getProfilePictureUrl(): String? {
+        return prefs.getString("user_profile_pic", null)
+    }
+    fun saveProfilePictureUrl(url: String?) {
+        prefs.edit().putString("user_profile_pic", url).apply()
+    }
 }

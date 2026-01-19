@@ -32,31 +32,6 @@ class AuthViewModel(
         }
     }
 
-    fun loadUserProfile(id: Long) {
-        println("DEBUG: Se încarcă profilul pentru ID-ul: $id")
-        // Adăugăm un mic check să nu încărcăm de două ori dacă datele sunt deja acolo
-        if (isLoading) return
-
-        viewModelScope.launch(Dispatchers.IO) {
-            isLoading = true
-            try {
-                val response = repository.getUserById(id)
-                if (response.isSuccessful) {
-                    val userData = response.body()
-                    withContext(Dispatchers.Main) {
-                        currentUser = userData
-                        isLoading = false
-                    }
-                }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    isLoading = false
-                    errorMessage = "Eroare la auto-logare: ${e.message}"
-                }
-            }
-        }
-    }
-
     fun login(email: String, pass: String, onNavigateToHome: () -> Unit) {
         viewModelScope.launch {
             isLoading = true
@@ -68,7 +43,12 @@ class AuthViewModel(
                 if (response.isSuccessful && response.body() != null) {
                     val user = response.body()!!
                     currentUser = user
+
+                    // --- MODIFICARE AICI ---
                     user.id?.let { sessionManager.saveUserId(it) }
+                    // Salvăm URL-ul pozei în sesiune imediat după login
+                    sessionManager.saveProfilePictureUrl(user.profilePictureUrl)
+
                     onNavigateToHome()
                 } else {
                     errorMessage = "Email sau parolă incorectă."
@@ -77,6 +57,34 @@ class AuthViewModel(
                 errorMessage = "Eroare de conexiune la server."
             } finally {
                 isLoading = false
+            }
+        }
+    }
+
+    fun loadUserProfile(id: Long) {
+        if (isLoading) return
+
+        viewModelScope.launch(Dispatchers.IO) {
+            isLoading = true
+            try {
+                val response = repository.getUserById(id)
+                if (response.isSuccessful) {
+                    val userData = response.body()
+                    withContext(Dispatchers.Main) {
+                        currentUser = userData
+
+                        // --- MODIFICARE AICI ---
+                        // Actualizăm URL-ul din sesiune în caz că s-a schimbat pe server
+                        sessionManager.saveProfilePictureUrl(userData?.profilePictureUrl)
+
+                        isLoading = false
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    isLoading = false
+                    errorMessage = "Eroare la auto-logare: ${e.message}"
+                }
             }
         }
     }

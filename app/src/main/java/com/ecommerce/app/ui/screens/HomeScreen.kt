@@ -25,14 +25,16 @@ import com.ecommerce.app.data.model.Product
 import com.ecommerce.app.ui.components.ProductCard
 import com.ecommerce.app.ui.components.TopBar
 import com.ecommerce.app.ui.state.ProductUiState
+import com.ecommerce.app.util.SessionManager
 import com.ecommerce.app.viewmodel.ProductViewModel
 
 
 @Composable
 
 fun HomeScreen(
-    viewModel: ProductViewModel, onProductClick: (Product) -> Unit,onCartClick: () -> Unit,onProfileClick: () -> Unit
+    viewModel: ProductViewModel, sessionManager: SessionManager, onProductClick: (Product) -> Unit, onCartClick: () -> Unit, onProfileClick: () -> Unit
 ) {
+    val profileUrl = sessionManager.getProfilePictureUrl()
     val state = viewModel.uiState
 
     Box(
@@ -79,7 +81,8 @@ fun HomeScreen(
                     onSearch = { viewModel.searchProducts(it) },
                     onProfileClick = onProfileClick,
                     onNotificationsClick = { },
-                    onCartClick = onCartClick
+                    onCartClick = onCartClick,
+                    profileImageUrl = profileUrl
                 )
             }
         }
