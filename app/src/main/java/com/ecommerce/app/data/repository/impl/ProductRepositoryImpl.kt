@@ -3,6 +3,7 @@ package com.ecommerce.app.data.repository.impl
 import com.ecommerce.app.data.model.Product
 import com.ecommerce.app.data.network.ApiService
 import com.ecommerce.app.data.repository.ProductRepository
+import retrofit2.Response
 
 class ProductRepositoryImpl(
     private val apiService: ApiService
@@ -56,5 +57,20 @@ class ProductRepositoryImpl(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+    override suspend fun getByCategory(category: String): Response<List<Product>> {
+        return apiService.getByCategory(category)
+    }
+
+    override suspend fun getByLocation(location: String): Response<List<Product>> {
+        return apiService.getByLocation(location)
+    }
+
+    override suspend fun getByPriceRange(min: Double, max: Double): Response<List<Product>> {
+        return apiService.getByPriceRange(min, max)
+    }
+
+    override suspend fun getAdvancedFilter(category: String, location: String): Response<List<Product>> {
+        return apiService.getAdvancedFilter(category, location)
     }
 }

@@ -15,11 +15,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ProductViewModel(private val repository: ProductRepository) : ViewModel() {
+
+    // Lista locală pentru a păstra produsele originale (folosită la reset/căutare locală)
     private var allProductsList: List<Product> = emptyList()
+
+    // Starea UI principală pentru HomeScreen
     var uiState: ProductUiState by mutableStateOf(ProductUiState.Loading)
         private set
-    private val _cartItems = MutableStateFlow<List<Product>>(emptyList())
-    val cartItems: StateFlow<List<Product>> = _cartItems.asStateFlow()
+
+    // Flow pentru produsele încărcate de utilizatorul logat (Vânzător)
     private val _myProducts = MutableStateFlow<List<Product>>(emptyList())
     val myProducts: StateFlow<List<Product>> = _myProducts.asStateFlow()
 
@@ -27,6 +31,7 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
         loadProducts()
     }
 
+    // --- ÎNCĂRCARE GENERALĂ ---
     fun loadProducts() {
         viewModelScope.launch {
             uiState = ProductUiState.Loading
@@ -38,90 +43,111 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
                 .onFailure { error ->
                     uiState = ProductUiState.Error(error.message ?: "Eroare necunoscută")
                 }
-
-
         }
     }
-    fun handleProductSave(product: Product, userId: Long) {
+
+    // --- LOGICA DE FILTRARE (APELURI SERVER) ---
+
+    fun filterByCategory(category: String) {
         viewModelScope.launch {
+            uiState = ProductUiState.Loading
             try {
-                if (product.id == null || product.id == 0L) {
-                    repository.addProduct(product)
+                val response = repository.getByCategory(category)
+                if (response.isSuccessful) {
+                    uiState = ProductUiState.Success(response.body() ?: emptyList())
                 } else {
-                    repository.updateProduct(product.id, userId, product)
+                    uiState = ProductUiState.Error("Nu am găsit produse în categoria $category")
                 }
-                loadProducts()
             } catch (e: Exception) {
-                Log.e("ProductViewModel", "Eroare la handleProductSave: ${e.message}")
+                uiState = ProductUiState.Error(e.message ?: "Eroare rețea")
             }
         }
     }
 
-    fun removeProduct(productId: Long, userId: Long, onError: (String) -> Unit) {
+    fun filterByLocation(location: String) {
         viewModelScope.launch {
-            repository.deleteProduct(productId, userId)
-                .onSuccess {
-                    _myProducts.value = _myProducts.value.filter { it.id != productId }
-
-                    allProductsList = allProductsList.filter { it.id != productId }
-
-                    uiState = ProductUiState.Success(allProductsList)
+            uiState = ProductUiState.Loading
+            try {
+                val response = repository.getByLocation(location)
+                if (response.isSuccessful) {
+                    uiState = ProductUiState.Success(response.body() ?: emptyList())
+                } else {
+                    uiState = ProductUiState.Error("Nu am găsit produse în $location")
                 }
-                .onFailure { error ->
-                    onError(error.message ?: "Eroare la ștergere")
-                }
-        }
-    }
-
-    fun searchProducts(query: String) {
-        val currentState = uiState
-        if (allProductsList.isNotEmpty()) {
-            if (query.isEmpty()) {
-                uiState = ProductUiState.Success(allProductsList)
-            } else {
-                val filteredList = allProductsList.filter { product ->
-                    product.name.contains(query, ignoreCase = true)
-                }
-                uiState = ProductUiState.Success(filteredList)
+            } catch (e: Exception) {
+                uiState = ProductUiState.Error(e.message ?: "Eroare rețea")
             }
         }
     }
 
-
-    fun addToCart(product: Product) {
-        val currentList = _cartItems.value.toMutableList()
-        currentList.add(product)
-        _cartItems.value = currentList
-
-        println("Produs adăugat: ${product.name}. Total produse în coș: ${currentList.size}")
+    fun filterByPrice(min: Double, max: Double) {
+        viewModelScope.launch {
+            uiState = ProductUiState.Loading
+            try {
+                val response = repository.getByPriceRange(min, max)
+                if (response.isSuccessful) {
+                    uiState = ProductUiState.Success(response.body() ?: emptyList())
+                }
+            } catch (e: Exception) {
+                uiState = ProductUiState.Error(e.message ?: "Eroare rețea")
+            }
+        }
     }
 
-    fun removeFromCart(product: Product) {
-        val currentList = _cartItems.value.toMutableList()
-        currentList.remove(product)
-        _cartItems.value = currentList
+    fun filterAdvanced(category: String, location: String) {
+        viewModelScope.launch {
+            uiState = ProductUiState.Loading
+            try {
+                val response = repository.getAdvancedFilter(category, location)
+                if (response.isSuccessful) {
+                    uiState = ProductUiState.Success(response.body() ?: emptyList())
+                }
+            } catch (e: Exception) {
+                uiState = ProductUiState.Error(e.message ?: "Eroare rețea")
+            }
+        }
     }
+
+    fun resetFilters() {
+        uiState = ProductUiState.Success(allProductsList)
+    }
+
+    // --- CĂUTARE LOCALĂ (În lista deja descărcată) ---
+    fun searchProducts(query: String) {
+        if (query.isEmpty()) {
+            uiState = ProductUiState.Success(allProductsList)
+        } else {
+            val filteredList = allProductsList.filter { product ->
+                product.name.contains(query, ignoreCase = true)
+            }
+            uiState = ProductUiState.Success(filteredList)
+        }
+    }
+
+    // --- MANAGEMENT PRODUSE (CRUD) ---
+
     fun saveProduct(product: Product, onSuccess: () -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch {
             try {
                 val result = repository.addProduct(product)
                 if (result.isSuccess) {
-                    loadProducts() // Reîncarcă lista pt Home
+                    loadProducts()
                     onSuccess()
                 } else {
-                    onError(result.exceptionOrNull()?.message ?: "Eroare la adăugare")
+                    onError(result.exceptionOrNull()?.message ?: "Eroare la salvare")
                 }
             } catch (e: Exception) {
                 onError(e.message ?: "Eroare necunoscută")
             }
         }
     }
+
     fun updateProduct(productId: Long, userId: Long, product: Product, onSuccess: () -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch {
             repository.updateProduct(productId, userId, product)
                 .onSuccess {
-                    loadProducts() // Refresh lista principală
-                    loadMyProducts(userId) // Refresh lista utilizatorului
+                    loadProducts()
+                    loadMyProducts(userId)
                     onSuccess()
                 }
                 .onFailure { error ->
@@ -130,14 +156,25 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
         }
     }
 
+    fun removeProduct(productId: Long, userId: Long, onError: (String) -> Unit) {
+        viewModelScope.launch {
+            repository.deleteProduct(productId, userId)
+                .onSuccess {
+                    allProductsList = allProductsList.filter { it.id != productId }
+                    _myProducts.value = _myProducts.value.filter { it.id != productId }
+                    uiState = ProductUiState.Success(allProductsList)
+                }
+                .onFailure { error ->
+                    onError(error.message ?: "Eroare la ștergere")
+                }
+        }
+    }
+
     fun loadMyProducts(userId: Long) {
         viewModelScope.launch {
             repository.getProductsByUser(userId)
                 .onSuccess { _myProducts.value = it }
-                .onFailure { /* Gestionare eroare */ }
+                .onFailure { Log.e("ViewModel", "Eroare la încărcarea produselor mele") }
         }
     }
-
 }
-
-

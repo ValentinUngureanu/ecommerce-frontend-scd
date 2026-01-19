@@ -33,8 +33,6 @@ interface ApiService {
     @GET("api/products")
     suspend fun getAllProducts(): List<Product>
 
-    @GET("api/products/category/{category}")
-    suspend fun getByCategory(@Path("category") category: String): List<Product>
 
     @POST("api/products/add")
     suspend fun addProduct(@Body product: Product): Response<Product>
@@ -64,17 +62,38 @@ interface ApiService {
 
     @DELETE("api/cart/delete/{cartItemId}")
     suspend fun removeFromCart(@Path("cartItemId") cartItemId: Long): Response<Map<String, String>>
+
     @PUT("api/cart/update/{cartItemId}")
     suspend fun updateQuantity(
         @Path("cartItemId") cartItemId: Long,
         @Body request: Map<String, Int>
     ): Response<Map<String, String>>
+
     @POST("api/orders/place")
     suspend fun placeOrder(
         @Query("userId") userId: Long
     ): Response<OrderResponse>
+
     @GET("api/orders/user/{userId}")
     suspend fun getMyOrders(
         @Path("userId") userId: Long
     ): Response<List<OrderHistoryItem>>
+
+    @GET("api/products/category/{category}")
+    suspend fun getByCategory(@Path("category") category: String): Response<List<Product>>
+
+    @GET("api/products/location/{location}")
+    suspend fun getByLocation(@Path("location") location: String): Response<List<Product>>
+
+    @GET("api/products/filter")
+    suspend fun getByPriceRange(
+        @Query("min") min: Double,
+        @Query("max") max: Double
+    ): Response<List<Product>>
+
+    @GET("api/products/filter/advanced")
+    suspend fun getAdvancedFilter(
+        @Query("category") category: String,
+        @Query("location") location: String
+    ): Response<List<Product>>
 }
