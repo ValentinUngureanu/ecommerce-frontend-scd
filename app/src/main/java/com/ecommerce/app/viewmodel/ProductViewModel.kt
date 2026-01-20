@@ -16,14 +16,14 @@ import kotlinx.coroutines.launch
 
 class ProductViewModel(private val repository: ProductRepository) : ViewModel() {
 
-    // Lista locală pentru a păstra produsele originale (folosită la reset/căutare locală)
     private var allProductsList: List<Product> = emptyList()
 
-    // Starea UI principală pentru HomeScreen
     var uiState: ProductUiState by mutableStateOf(ProductUiState.Loading)
         private set
 
-    // Flow pentru produsele încărcate de utilizatorul logat (Vânzător)
+    var priceRange by mutableStateOf(0f..10000f)
+        private set
+
     private val _myProducts = MutableStateFlow<List<Product>>(emptyList())
     val myProducts: StateFlow<List<Product>> = _myProducts.asStateFlow()
 
@@ -31,7 +31,6 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
         loadProducts()
     }
 
-    // --- ÎNCĂRCARE GENERALĂ ---
     fun loadProducts() {
         viewModelScope.launch {
             uiState = ProductUiState.Loading
@@ -45,8 +44,6 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
                 }
         }
     }
-
-    // --- LOGICA DE FILTRARE (APELURI SERVER) ---
 
     fun filterByCategory(category: String) {
         viewModelScope.launch {
@@ -80,11 +77,12 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
         }
     }
 
-    fun filterByPrice(min: Double, max: Double) {
+    fun filterByPrice(range: ClosedFloatingPointRange<Float>) {
+        priceRange = range
         viewModelScope.launch {
             uiState = ProductUiState.Loading
             try {
-                val response = repository.getByPriceRange(min, max)
+                val response = repository.getByPriceRange(range.start.toDouble(), range.endInclusive.toDouble())
                 if (response.isSuccessful) {
                     uiState = ProductUiState.Success(response.body() ?: emptyList())
                 }
@@ -109,10 +107,10 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
     }
 
     fun resetFilters() {
+        priceRange = 0f..10000f
         uiState = ProductUiState.Success(allProductsList)
     }
 
-    // --- CĂUTARE LOCALĂ (În lista deja descărcată) ---
     fun searchProducts(query: String) {
         if (query.isEmpty()) {
             uiState = ProductUiState.Success(allProductsList)
@@ -123,8 +121,6 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
             uiState = ProductUiState.Success(filteredList)
         }
     }
-
-    // --- MANAGEMENT PRODUSE (CRUD) ---
 
     fun saveProduct(product: Product, onSuccess: () -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch {

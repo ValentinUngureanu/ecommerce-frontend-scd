@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -44,12 +45,12 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
 
     var showNotificationsDialog by remember { mutableStateOf(false) }
+    var showPriceFilterDialog by remember { mutableStateOf(false) }
 
     val currentUser = authViewModel.currentUser
     val profileUrl = currentUser?.profilePictureUrl ?: sessionManager.getProfilePictureUrl()
     val state = viewModel.uiState
 
-    // Liste pentru filtre
     val categories = listOf("Electronice", "Fashion", "Casă", "Sport", "Auto")
     val locations = listOf("București", "Cluj", "Timișoara", "Iași", "Brașov")
 
@@ -71,7 +72,6 @@ fun HomeScreen(
                 Column {
                     Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
 
-                    // 1. Bara de sus (Căutare & Profil)
                     TopBar(
                         profileImageUrl = profileUrl,
                         notificationCount = cartViewModel.notifications.size,
@@ -81,41 +81,54 @@ fun HomeScreen(
                         onCartClick = onCartClick
                     )
 
-                    // 2. Secțiunea de Filtrare rapidă (Chips)
-                    Column(modifier = Modifier.padding(bottom = 8.dp)) {
-                        // Rând Categorii
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            item {
-                                SuggestionChip(
-                                    onClick = { viewModel.loadProducts() }, // Reset
-                                    label = { Text("Toate") }
-                                )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(bottom = 8.dp)) {
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                item {
+                                    SuggestionChip(
+                                        onClick = { viewModel.loadProducts() },
+                                        label = { Text("Toate") }
+                                    )
+                                }
+                                items(categories) { cat ->
+                                    FilterChip(
+                                        selected = false,
+                                        onClick = { viewModel.filterByCategory(cat) },
+                                        label = { Text(cat) }
+                                    )
+                                }
                             }
-                            items(categories) { cat ->
-                                FilterChip(
-                                    selected = false,
-                                    onClick = { viewModel.filterByCategory(cat) },
-                                    label = { Text(cat) }
-                                )
+
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.padding(top = 4.dp)
+                            ) {
+                                items(locations) { loc ->
+                                    AssistChip(
+                                        onClick = { viewModel.filterByLocation(loc) },
+                                        label = { Text(loc) },
+                                        leadingIcon = { Icon(Icons.Default.LocationOn, null, Modifier.size(14.dp)) }
+                                    )
+                                }
                             }
                         }
 
-                        // Rând Locații
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.padding(top = 4.dp)
+                        IconButton(
+                            onClick = { showPriceFilterDialog = true },
+                            modifier = Modifier.padding(end = 8.dp)
                         ) {
-                            items(locations) { loc ->
-                                AssistChip(
-                                    onClick = { viewModel.filterByLocation(loc) },
-                                    label = { Text(loc) },
-                                    leadingIcon = { Icon(Icons.Default.LocationOn, null, Modifier.size(14.dp)) }
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.FilterList,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
                         }
                     }
                 }
@@ -167,23 +180,23 @@ fun HomeScreen(
                         }
                     }
                 }
-
-                is ProductUiState.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
-
-                is ProductUiState.Error -> {
-                    Text(
-                        text = "Eroare la încărcarea produselor",
-                        modifier = Modifier.align(Alignment.Center),
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
+                is ProductUiState.Loading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                is ProductUiState.Error -> Text("Eroare...", Modifier.align(Alignment.Center), color = MaterialTheme.colorScheme.error)
             }
         }
     }
 
-    // --- DIALOG PENTRU LISTA DE NOTIFICĂRI ---
+    if (showPriceFilterDialog) {
+        PriceFilterDialog(
+            initialRange = viewModel.priceRange,
+            onDismiss = { showPriceFilterDialog = false },
+            onPriceSelected = { range ->
+                viewModel.filterByPrice(range)
+                showPriceFilterDialog = false
+            }
+        )
+    }
+
     if (showNotificationsDialog) {
         Dialog(onDismissRequest = { showNotificationsDialog = false }) {
             Card(
@@ -222,6 +235,49 @@ fun HomeScreen(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PriceFilterDialog(
+    initialRange: ClosedFloatingPointRange<Float>,
+    onDismiss: () -> Unit,
+    onPriceSelected: (ClosedFloatingPointRange<Float>) -> Unit
+) {
+    var sliderPosition by remember { mutableStateOf(initialRange) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            shape = RoundedCornerShape(24.dp)
+        ) {
+            Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Filtrează după preț", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                RangeSlider(
+                    value = sliderPosition,
+                    onValueChange = { sliderPosition = it },
+                    valueRange = 0f..10000f,
+                    steps = 100
+                )
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("${sliderPosition.start.toInt()} RON")
+                    Text("${sliderPosition.endInclusive.toInt()} RON")
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Button(
+                    onClick = { onPriceSelected(sliderPosition) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Aplică")
                 }
             }
         }
