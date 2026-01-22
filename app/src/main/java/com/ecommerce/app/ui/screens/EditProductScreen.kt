@@ -71,7 +71,6 @@ fun EditProductScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // State-uri inițializate cu datele produsului existent
     var name by remember { mutableStateOf(product.name) }
     var description by remember { mutableStateOf(product.description) }
     var price by remember { mutableStateOf(product.price.toString()) }
@@ -94,7 +93,6 @@ fun EditProductScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            // HEADER VERDE (Stil Profile)
             Box(modifier = Modifier
                 .fillMaxWidth()
                 .height(220.dp)) {
@@ -159,7 +157,6 @@ fun EditProductScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // FORMULAR
             Column(
                 modifier = Modifier
                     .padding(horizontal = 24.dp)
@@ -233,7 +230,6 @@ fun EditProductScreen(
                             location = location,
                             imageUrl = selectedImageUri.toString()
                         )
-                        // AICI APELĂM FUNCȚIA DE UPDATE SEPARATĂ
                         productViewModel.updateProduct(
                             productId = product.id ?: 0L,
                             userId = userId,

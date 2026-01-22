@@ -9,8 +9,6 @@ import com.ecommerce.app.data.repository.ProductRepository
 import com.ecommerce.app.util.SessionManager
 
 
-
-
 class ViewModelFactory(
     private val productRepository: ProductRepository,
     private val authRepository: AuthRepository,
@@ -25,12 +23,13 @@ class ViewModelFactory(
             modelClass.isAssignableFrom(ProductViewModel::class.java) -> {
                 ProductViewModel(productRepository) as T
             }
+
             modelClass.isAssignableFrom(AuthViewModel::class.java) -> {
                 AuthViewModel(authRepository, sessionManager) as T
             }
-            // --- ADAUGĂ ACEASTĂ RAMURĂ ---
+
             modelClass.isAssignableFrom(CartViewModel::class.java) -> {
-                CartViewModel( cartRepository, orderRepository, sessionManager ) as T
+                CartViewModel(cartRepository, orderRepository, sessionManager) as T
             }
             // -----------------------------
             else -> throw IllegalArgumentException("Clasă ViewModel necunoscută: ${modelClass.name}")

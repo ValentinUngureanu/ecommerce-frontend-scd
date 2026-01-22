@@ -55,7 +55,6 @@ fun ProfileScreen(
     val user = authViewModel.currentUser
     val userId = sessionManager.getUserId()
 
-    // Încărcăm datele dacă nu sunt deja prezente
     LaunchedEffect(Unit) {
         if (userId != -1L && authViewModel.currentUser == null) {
             authViewModel.loadUserProfile(userId)
@@ -70,11 +69,10 @@ fun ProfileScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // --- HEADER SECTION ---
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp) // Redus puțin pentru că nu mai avem butonul de foto
+                    .height(200.dp)
             ) {
                 Box(
                     modifier = Modifier
@@ -106,7 +104,6 @@ fun ProfileScreen(
                     )
                 }
 
-                // POZA DE PROFIL (Doar vizualizare)
                 Column(
                     modifier = Modifier.align(Alignment.BottomCenter),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -148,7 +145,6 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // DATE UTILIZATOR
             Text(
                 text = user?.username ?: "Utilizator",
                 style = MaterialTheme.typography.headlineMedium,
@@ -166,7 +162,6 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // MENIU OPȚIUNI
             Box(modifier = Modifier.padding(horizontal = 24.dp)) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -192,14 +187,14 @@ fun ProfileScreen(
                         ProfileMenuItem(
                             title = "Istoric Comenzi",
                             subtitle = "Vezi cumpărăturile tale trecute",
-                            icon = Icons.Default.History, // Va trebui să imporți Icons.Default.History
+                            icon = Icons.Default.History,
                             onClick = { navController.navigate("order_history") }
                         )
                         ProfileMenuItem(
                             title = "Setări Cont",
                             subtitle = "Date personale și securitate",
                             icon = Icons.Default.Settings,
-                            onClick = { navController.navigate("settings") } // Duce la ecranul de editare
+                            onClick = { navController.navigate("settings") }
                         )
                         ProfileMenuItem(
                             title = "Deconectare",

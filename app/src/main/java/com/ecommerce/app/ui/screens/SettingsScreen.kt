@@ -13,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,12 +33,12 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
+import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +46,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,11 +55,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -83,10 +78,8 @@ fun SettingsScreen(
     val user = authViewModel.currentUser
     val userId = sessionManager.getUserId()
 
-    // Controlul modului de editare
     var isEditing by remember { mutableStateOf(false) }
 
-    // State-uri pentru date (inițializate din ViewModel sau SessionManager)
     var username by remember { mutableStateOf(user?.username ?: sessionManager.getUsername()) }
     var email by remember { mutableStateOf(user?.email ?: sessionManager.getEmail()) }
     var profileUrl by remember {
@@ -97,12 +90,10 @@ fun SettingsScreen(
     var phone by remember { mutableStateOf(user?.phone ?: sessionManager.getPhone()) }
     var location by remember { mutableStateOf(user?.location ?: sessionManager.getLocation()) }
 
-    // State-uri pentru parole
     var oldPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
 
-    // Launcher pentru alegerea pozei din galerie
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
@@ -129,11 +120,11 @@ fun SettingsScreen(
                 .padding(bottom = padding.calculateBottomPadding())
                 .verticalScroll(rememberScrollState())
         ) {
-            // --- HEADER SECTION ---
-            Box(modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp)) {
-                // Background colorat (Curbat)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp)
+            ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -142,7 +133,6 @@ fun SettingsScreen(
                         .background(MaterialTheme.colorScheme.primary)
                 )
 
-                // Buton Înapoi
                 IconButton(
                     onClick = {
                         if (isEditing) isEditing = false else navController.popBackStack()
@@ -152,10 +142,11 @@ fun SettingsScreen(
                     Icon(Icons.Default.ArrowBackIosNew, null, tint = Color.White)
                 }
 
-                // POZA DE PROFIL (overlapping header)
-                Box(modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .size(120.dp)) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .size(120.dp)
+                ) {
                     Surface(
                         modifier = Modifier
                             .fillMaxSize()
@@ -182,7 +173,6 @@ fun SettingsScreen(
                         )
                     }
 
-                    // Iconița de Editare Foto
                     if (isEditing) {
                         Box(
                             modifier = Modifier
@@ -203,7 +193,6 @@ fun SettingsScreen(
                 }
             }
 
-            // --- FORMULAR DATE ---
             Column(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -225,9 +214,12 @@ fun SettingsScreen(
                     onValueChange = { location = it }, icon = Icons.Default.LocationOn
                 )
 
-                // Secțiune Parolă (doar în mod editare)
                 if (isEditing) {
-                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        thickness = DividerDefaults.Thickness,
+                        color = DividerDefaults.color
+                    )
                     Text(
                         "Securitate cont",
                         style = MaterialTheme.typography.titleSmall,
@@ -257,7 +249,6 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // BUTON SALVARE / EDITARE
                 Button(
                     onClick = {
                         if (isEditing) {

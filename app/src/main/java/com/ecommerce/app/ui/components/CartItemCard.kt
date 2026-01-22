@@ -35,7 +35,7 @@ import com.ecommerce.app.data.model.CartItem
 
 @Composable
 fun CartItemCard(
-    cartItem: CartItem, // Folosim CartItem pentru a avea acces la .quantity
+    cartItem: CartItem,
     onIncreaseClick: () -> Unit,
     onDecreaseClick: () -> Unit,
     onRemoveClick: () -> Unit
@@ -55,7 +55,7 @@ fun CartItemCard(
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Imagine Produs
+
             AsyncImage(
                 model = product.imageUrl,
                 contentDescription = null,
@@ -104,7 +104,7 @@ fun CartItemCard(
                         fontWeight = FontWeight.Bold
                     )
 
-                    // Buton Plus
+
                     QuantityButton(
                         icon = Icons.Default.Add,
                         onClick = onIncreaseClick,
@@ -113,7 +113,7 @@ fun CartItemCard(
                 }
             }
 
-            // Buton Ștergere Completă
+
             IconButton(
                 onClick = onRemoveClick,
                 modifier = Modifier

@@ -38,7 +38,8 @@ class MainActivity : ComponentActivity() {
         )
         val productViewModel = ViewModelProvider(this, factory)[ProductViewModel::class.java]
         val authViewModel = ViewModelProvider(this, factory)[AuthViewModel::class.java]
-        val cartViewModel = ViewModelProvider(this, factory)[com.ecommerce.app.viewmodel.CartViewModel::class.java]
+        val cartViewModel =
+            ViewModelProvider(this, factory)[com.ecommerce.app.viewmodel.CartViewModel::class.java]
 
         setContent {
 

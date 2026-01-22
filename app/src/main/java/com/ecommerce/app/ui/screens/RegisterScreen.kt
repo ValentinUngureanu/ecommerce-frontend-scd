@@ -51,7 +51,6 @@ fun RegisterScreen(
     var username by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    // --- Câmpuri NOI ---
     var phone by remember { mutableStateOf("") }
     var location by remember { mutableStateOf("") }
 
@@ -76,12 +75,17 @@ fun RegisterScreen(
             modifier = Modifier.padding(bottom = 32.dp)
         )
 
-        // Username
         OutlinedTextField(
             value = username,
             onValueChange = { username = it },
             label = { Text("Nume utilizator") },
-            leadingIcon = { Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary) },
+            leadingIcon = {
+                Icon(
+                    Icons.Default.Person,
+                    null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             singleLine = true
@@ -89,12 +93,17 @@ fun RegisterScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Email
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
             label = { Text("Email") },
-            leadingIcon = { Icon(Icons.Default.Email, null, tint = MaterialTheme.colorScheme.primary) },
+            leadingIcon = {
+                Icon(
+                    Icons.Default.Email,
+                    null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             singleLine = true
@@ -102,12 +111,17 @@ fun RegisterScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // TELEFON (Nou)
         OutlinedTextField(
             value = phone,
             onValueChange = { phone = it },
             label = { Text("Număr Telefon") },
-            leadingIcon = { Icon(Icons.Default.Phone, null, tint = MaterialTheme.colorScheme.primary) },
+            leadingIcon = {
+                Icon(
+                    Icons.Default.Phone,
+                    null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             singleLine = true,
@@ -116,12 +130,17 @@ fun RegisterScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // LOCAȚIE (Nou)
         OutlinedTextField(
             value = location,
             onValueChange = { location = it },
             label = { Text("Oraș / Locație") },
-            leadingIcon = { Icon(Icons.Default.LocationOn, null, tint = MaterialTheme.colorScheme.primary) },
+            leadingIcon = {
+                Icon(
+                    Icons.Default.LocationOn,
+                    null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             singleLine = true
@@ -129,12 +148,17 @@ fun RegisterScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Parolă
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
             label = { Text("Parolă") },
-            leadingIcon = { Icon(Icons.Default.Lock, null, tint = MaterialTheme.colorScheme.primary) },
+            leadingIcon = {
+                Icon(
+                    Icons.Default.Lock,
+                    null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
@@ -154,7 +178,6 @@ fun RegisterScreen(
 
         Button(
             onClick = {
-                // Trimitem obiectul User complet către Backend
                 val newUser = User(
                     username = username,
                     email = email,

@@ -9,7 +9,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Divider
+import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -40,7 +41,6 @@ fun InfoField(
             leadingIcon = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
             shape = RoundedCornerShape(12.dp),
             singleLine = true,
-            // Opțional: Adaugă logică pentru tipul de tastatură bazat pe label
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                 keyboardType = if (label == "Telefon") androidx.compose.ui.text.input.KeyboardType.Phone
                 else androidx.compose.ui.text.input.KeyboardType.Text
@@ -61,7 +61,9 @@ fun InfoField(
                 Icon(
                     icon,
                     null,
-                    modifier = Modifier.padding(8.dp).size(20.dp),
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .size(20.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
@@ -75,6 +77,10 @@ fun InfoField(
                 )
             }
         }
-        Divider(color = Color.LightGray.copy(alpha = 0.5f))
+        HorizontalDivider(
+            Modifier,
+            DividerDefaults.Thickness,
+            color = Color.LightGray.copy(alpha = 0.5f)
+        )
     }
 }

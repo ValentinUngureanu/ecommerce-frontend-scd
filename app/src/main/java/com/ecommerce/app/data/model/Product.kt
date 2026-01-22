@@ -10,7 +10,7 @@ data class Product(
     val stock: Int,
     val category: String,
     val location: String,
-    @SerializedName("imageUrl") // Forțează numele exact ca în Java
+    @SerializedName("imageUrl")
     val imageUrl: String,
     @SerializedName("user")
     val user: User? = null

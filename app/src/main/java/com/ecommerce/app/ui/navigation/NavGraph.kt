@@ -34,14 +34,12 @@ fun NavGraph(
     cartViewModel: CartViewModel,
     sessionManager: SessionManager
 ) {
-    // Decidem de unde pornește aplicația
     val startRoute = if (sessionManager.isLoggedIn()) Screen.Home.route else Screen.Login.route
 
     NavHost(
         navController = navController,
         startDestination = startRoute
     ) {
-        // --- AUTENTIFICARE ---
         composable(route = Screen.Login.route) {
             LoginScreen(
                 navController = navController,
@@ -74,7 +72,6 @@ fun NavGraph(
             )
         }
 
-        // --- DETALII PRODUS ---
         composable(
             route = Screen.Details.route,
             arguments = listOf(
@@ -96,7 +93,6 @@ fun NavGraph(
             }
         }
 
-        // --- COȘ DE CUMPĂRĂTURI ---
         composable(route = Screen.Cart.route) {
             CartScreen(
                 cartItems = cartViewModel.cartItems,
@@ -112,17 +108,14 @@ fun NavGraph(
                 },
                 onRemoveItem = { item -> cartViewModel.removeFromCart(item) },
                 onCheckoutClick = {
-                    // Aici chemăm funcția de checkout pe care am pregătit-o în ViewModel
                     cartViewModel.checkout(
                         onSuccess = { orderNumber ->
-                            // Putem afișa un log sau naviga la un ecran de succes
                             println("Succes! Comanda nr: $orderNumber")
                             navController.navigate(Screen.Home.route) {
                                 popUpTo(Screen.Home.route) { inclusive = true }
                             }
                         },
                         onError = { message ->
-                            // Aici poți afișa un Snackbar sau un Toast cu eroarea
                             println("Eroare: $message")
                         }
                     )
@@ -130,7 +123,6 @@ fun NavGraph(
             )
         }
 
-        // --- PROFIL ȘI SETĂRI ---
         composable(route = Screen.Profile.route) {
             ProfileScreen(
                 navController = navController,
@@ -149,11 +141,10 @@ fun NavGraph(
         composable(route = "order_history") {
             OrderHistoryScreen(
                 navController = navController,
-                viewModel = cartViewModel // Trimitem doar cartViewModel (care conține deja sessionManager)
+                viewModel = cartViewModel
             )
         }
 
-        // --- MANAGEMENT PRODUSE (VÂNZĂTOR) ---
         composable(Screen.MyProducts.route) {
             MyProductsScreen(navController, productViewModel, sessionManager)
         }

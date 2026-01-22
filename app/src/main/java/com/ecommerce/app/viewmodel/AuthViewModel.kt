@@ -1,6 +1,5 @@
 package com.ecommerce.app.viewmodel
 
-import androidx.compose.runtime.currentRecomposeScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -44,9 +43,7 @@ class AuthViewModel(
                     val user = response.body()!!
                     currentUser = user
 
-                    // --- MODIFICARE AICI ---
                     user.id?.let { sessionManager.saveUserId(it) }
-                    // Salvăm URL-ul pozei în sesiune imediat după login
                     sessionManager.saveProfilePictureUrl(user.profilePictureUrl)
 
                     onNavigateToHome()
@@ -73,20 +70,17 @@ class AuthViewModel(
                     withContext(Dispatchers.Main) {
                         currentUser = userData
 
-                        // Sincronizăm SessionManager cu TOATE datele noi de pe server
                         userData?.let {
                             sessionManager.saveProfilePictureUrl(it.profilePictureUrl)
-                            // Salvăm și restul datelor pentru a le avea offline la următorul start
                             sessionManager.saveUsername(it.username ?: "")
                             sessionManager.saveEmail(it.email ?: "")
 
-                            // Dacă ai creat metode în SessionManager pentru phone și location:
-                             sessionManager.savePhone(it.phone ?: "")
-                             sessionManager.saveLocation(it.location ?: "")
+                            sessionManager.savePhone(it.phone ?: "")
+                            sessionManager.saveLocation(it.location ?: "")
                         }
 
                         isLoading = false
-                        errorMessage = null // Resetăm eroarea dacă a reușit
+                        errorMessage = null
                     }
                 } else {
                     withContext(Dispatchers.Main) {
@@ -147,6 +141,7 @@ class AuthViewModel(
             }
         }
     }
+
     fun updateAccount(id: Long, user: User, onSuccess: () -> Unit) {
         viewModelScope.launch {
             isLoading = true
@@ -156,7 +151,6 @@ class AuthViewModel(
                     val updatedUser = response.body()
                     currentUser = updatedUser
 
-                    // SALVĂM TOTUL ÎN SESSION MANAGER
                     updatedUser?.let {
                         sessionManager.saveUsername(it.username)
                         sessionManager.saveEmail(it.email)

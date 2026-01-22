@@ -17,7 +17,6 @@ import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-// Model simplu pentru notificările locale
 data class NotificationModel(
     val message: String,
     val time: String
@@ -35,8 +34,6 @@ class CartViewModel(
     var orderHistory by mutableStateOf<List<OrderHistoryItem>>(emptyList())
         private set
 
-    // --- LOGICA PENTRU NOTIFICĂRI ---
-    // Folosim mutableStateListOf pentru ca UI-ul să se actualizeze automat
     private val _notifications = mutableStateListOf<NotificationModel>()
     val notifications: List<NotificationModel> = _notifications
 
@@ -46,13 +43,15 @@ class CartViewModel(
 
     private fun addLocalNotification(message: String) {
         val currentTime = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
-        _notifications.add(0, NotificationModel(message, currentTime)) // Adăugăm la începutul listei
+        _notifications.add(
+            0,
+            NotificationModel(message, currentTime)
+        ) // Adăugăm la începutul listei
     }
 
     fun clearNotifications() {
         _notifications.clear()
     }
-    // --------------------------------
 
     fun loadOrderHistory() {
         val userId = sessionManager.getUserId()
@@ -98,7 +97,6 @@ class CartViewModel(
                 val response = cartRepository.addToCart(userId, product.id ?: 0L)
                 if (response.isSuccessful) {
                     loadCartFromServer()
-                    // NOTIFICARE: Produs adăugat
                     addLocalNotification("Ai adăugat ${product.name} în coș.")
                 }
             } catch (e: Exception) {
@@ -149,7 +147,6 @@ class CartViewModel(
                 if (response.isSuccessful) {
                     _cartItems.clear()
                     val orderNo = response.body()?.orderNumber ?: "N/A"
-                    // NOTIFICARE: Comandă plasată
                     addLocalNotification("Comanda $orderNo a fost plasată cu succes! 🎉")
                     onSuccess(orderNo)
                 } else {

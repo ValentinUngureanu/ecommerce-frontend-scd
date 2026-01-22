@@ -54,14 +54,12 @@ fun ProductDetailScreen(
     onBackClick: () -> Unit,
     onAddToCart: (Product) -> Unit
 ) {
-    // State-ul pentru gestionarea notificărilor (Snackbar)
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
     val isOutOfStock = product.stock <= 0
 
     Scaffold(
-        // Host-ul pentru Snackbar, plasat automat deasupra BottomBar-ului
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             Surface(
@@ -89,7 +87,6 @@ fun ProductDetailScreen(
                     Button(
                         onClick = {
                             onAddToCart(product)
-                            // Afișăm notificarea când se apasă pe buton
                             scope.launch {
                                 snackbarHostState.currentSnackbarData?.dismiss()
                                 snackbarHostState.showSnackbar(
@@ -125,10 +122,11 @@ fun ProductDetailScreen(
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Imaginea Produsului
-            Box(modifier = Modifier
-                .fillMaxWidth()
-                .height(350.dp)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(350.dp)
+            ) {
                 AsyncImage(
                     model = product.imageUrl,
                     contentDescription = product.name,
@@ -136,7 +134,6 @@ fun ProductDetailScreen(
                     contentScale = ContentScale.Crop
                 )
 
-                // Buton Back
                 IconButton(
                     onClick = onBackClick,
                     modifier = Modifier
@@ -155,7 +152,6 @@ fun ProductDetailScreen(
                 }
             }
 
-            // Conținut Detalii
             Surface(
                 modifier = Modifier
                     .fillMaxSize()
@@ -164,7 +160,6 @@ fun ProductDetailScreen(
                 color = MaterialTheme.colorScheme.background
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
-                    // Categorie & Locație
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Badge(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                             Text(product.category, modifier = Modifier.padding(4.dp))
@@ -183,7 +178,6 @@ fun ProductDetailScreen(
                         color = MaterialTheme.colorScheme.onBackground
                     )
 
-                    // Info Stoc
                     Text(
                         text = if (isOutOfStock) "Epuizat" else "În stoc: ${product.stock} bucăți",
                         color = if (isOutOfStock) Color.Red else MaterialTheme.colorScheme.secondary,
@@ -211,7 +205,6 @@ fun ProductDetailScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    // Info Vânzător
                     product.user?.let { seller ->
                         Spacer(Modifier.height(24.dp))
                         Text("Vândut de: ${seller.username}", fontWeight = FontWeight.Medium)

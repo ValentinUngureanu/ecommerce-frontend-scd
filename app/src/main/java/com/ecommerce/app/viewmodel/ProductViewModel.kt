@@ -82,7 +82,10 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
         viewModelScope.launch {
             uiState = ProductUiState.Loading
             try {
-                val response = repository.getByPriceRange(range.start.toDouble(), range.endInclusive.toDouble())
+                val response = repository.getByPriceRange(
+                    range.start.toDouble(),
+                    range.endInclusive.toDouble()
+                )
                 if (response.isSuccessful) {
                     uiState = ProductUiState.Success(response.body() ?: emptyList())
                 }
@@ -138,7 +141,13 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
         }
     }
 
-    fun updateProduct(productId: Long, userId: Long, product: Product, onSuccess: () -> Unit, onError: (String) -> Unit) {
+    fun updateProduct(
+        productId: Long,
+        userId: Long,
+        product: Product,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
         viewModelScope.launch {
             repository.updateProduct(productId, userId, product)
                 .onSuccess {

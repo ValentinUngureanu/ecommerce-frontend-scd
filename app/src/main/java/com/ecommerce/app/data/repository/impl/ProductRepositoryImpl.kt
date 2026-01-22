@@ -17,6 +17,7 @@ class ProductRepositoryImpl(
 
         }
     }
+
     override suspend fun addProduct(product: Product): Result<Product> {
         return try {
             val response = apiService.addProduct(product)
@@ -50,6 +51,7 @@ class ProductRepositoryImpl(
             Result.failure(e)
         }
     }
+
     override suspend fun getProductsByUser(userId: Long): Result<List<Product>> {
         return try {
             val response = apiService.getProductsByUser(userId)
@@ -58,6 +60,7 @@ class ProductRepositoryImpl(
             Result.failure(e)
         }
     }
+
     override suspend fun getByCategory(category: String): Response<List<Product>> {
         return apiService.getByCategory(category)
     }
@@ -70,7 +73,10 @@ class ProductRepositoryImpl(
         return apiService.getByPriceRange(min, max)
     }
 
-    override suspend fun getAdvancedFilter(category: String, location: String): Response<List<Product>> {
+    override suspend fun getAdvancedFilter(
+        category: String,
+        location: String
+    ): Response<List<Product>> {
         return apiService.getAdvancedFilter(category, location)
     }
 }
